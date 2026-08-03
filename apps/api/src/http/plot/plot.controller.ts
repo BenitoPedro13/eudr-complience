@@ -20,7 +20,9 @@ export class PlotController {
         if (!exists) {
           return {
             status: 404 as const,
-            body: { message: `property '${propertyId}' not found in org '${orgId}'` },
+            body: {
+              message: `property '${propertyId}' not found in org '${orgId}'`,
+            },
           };
         }
         const plot = await this.plotService.create(orgId, propertyId, body);

@@ -31,7 +31,11 @@ export class PlotGeometryService {
     orgId: string,
     plotId: string,
     input: AddPlotGeometry,
-  ): Promise<{ outcome: PlotGeometry | null; rejected: boolean; message?: string }> {
+  ): Promise<{
+    outcome: PlotGeometry | null;
+    rejected: boolean;
+    message?: string;
+  }> {
     const geoJsonStr = JSON.stringify(input.geometry);
     const sourceCrs = input.sourceCrs ?? 4326;
 
@@ -48,7 +52,7 @@ export class PlotGeometryService {
         ),
         'hex'
       ) AS wkb
-    `) as unknown[];
+    `);
     const wkb = (wkbRows[0] as Record<string, unknown>)['wkb'] as string | null;
 
     if (!wkb) {
@@ -72,8 +76,10 @@ export class PlotGeometryService {
       SELECT COALESCE(MAX(version), 0) + 1 AS next_version
       FROM plot_geometry
       WHERE plot_id = ${plotId}::uuid
-    `) as unknown[];
-    const version = Number((versionRows[0] as Record<string, unknown>)['next_version']);
+    `);
+    const version = Number(
+      (versionRows[0] as Record<string, unknown>)['next_version'],
+    );
 
     const validFrom = input.validFrom ?? new Date().toISOString().slice(0, 10);
     const wasRepaired = repair.status === 'repaired';
@@ -140,7 +146,7 @@ export class PlotGeometryService {
         source_crs            AS "sourceCrs",
         valid_from::text      AS "validFrom",
         recorded_at::text     AS "recordedAt"
-    `) as unknown[];
+    `);
     const row = insertRows[0] as Record<string, unknown>;
     const geometryId = row['id'] as string;
 
@@ -160,7 +166,10 @@ export class PlotGeometryService {
       WHERE GeometryType(dumped.geom) = 'POLYGON'
     `);
 
-    return { outcome: this.toApi(row, wasRepaired ? 'repaired' : 'clean'), rejected: false };
+    return {
+      outcome: this.toApi(row, wasRepaired ? 'repaired' : 'clean'),
+      rejected: false,
+    };
   }
 
   async getLatest(orgId: string, plotId: string): Promise<PlotGeometry | null> {
@@ -187,21 +196,25 @@ export class PlotGeometryService {
         AND superseded_by IS NULL
       ORDER BY version DESC
       LIMIT 1
-    `) as unknown[];
+    `);
 
     if (!rows[0]) return null;
     const row = rows[0] as Record<string, unknown>;
     return this.toApi(row, row['wasRepaired'] ? 'repaired' : 'clean');
   }
 
-  async plotExists(orgId: string, propertyId: string, plotId: string): Promise<boolean> {
+  async plotExists(
+    orgId: string,
+    propertyId: string,
+    plotId: string,
+  ): Promise<boolean> {
     const rows = await this.db.execute(sql`
       SELECT 1 FROM plot
       WHERE id = ${plotId}::uuid
         AND property_id = ${propertyId}::uuid
         AND org_id = ${orgId}::uuid
         AND deleted_at IS NULL
-    `) as unknown[];
+    `);
     return rows.length > 0;
   }
 
@@ -216,8 +229,12 @@ export class PlotGeometryService {
       version: Number(row['version']),
       status: repairStatus,
       wasRepaired: row['wasRepaired'] as boolean,
-      repairAreaDeltaPct: row['repairAreaDeltaPct'] != null ? Number(row['repairAreaDeltaPct']) : null,
-      areaHaGeodesic: row['areaHaGeodesic'] != null ? Number(row['areaHaGeodesic']) : null,
+      repairAreaDeltaPct:
+        row['repairAreaDeltaPct'] != null
+          ? Number(row['repairAreaDeltaPct'])
+          : null,
+      areaHaGeodesic:
+        row['areaHaGeodesic'] != null ? Number(row['areaHaGeodesic']) : null,
       vertexCount: Number(row['vertexCount']),
       representation: row['representation'] as string,
       source: row['source'] as string,

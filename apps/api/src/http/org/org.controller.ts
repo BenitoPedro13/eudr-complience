@@ -30,7 +30,7 @@ export class OrgController {
           // the PG error code is on err.cause, not on err itself.
           const pgCode =
             (err as { code?: string }).code ??
-            ((err as { cause?: { code?: string } }).cause?.code);
+            (err as { cause?: { code?: string } }).cause?.code;
 
           if (pgCode === '23505') {
             return {

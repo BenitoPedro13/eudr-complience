@@ -33,7 +33,7 @@ export class PropertyService {
       WHERE org_id = ${orgId}::uuid
         AND deleted_at IS NULL
       ORDER BY created_at DESC
-    `) as unknown[];
+    `);
     return rows as Property[];
   }
 
@@ -52,14 +52,14 @@ export class PropertyService {
       WHERE id = ${propertyId}::uuid
         AND org_id = ${orgId}::uuid
         AND deleted_at IS NULL
-    `) as unknown[];
+    `);
     return (rows[0] as Property) ?? null;
   }
 
   async orgExists(orgId: string): Promise<boolean> {
     const rows = await this.db.execute(sql`
       SELECT 1 FROM organization WHERE id = ${orgId}::uuid AND deleted_at IS NULL
-    `) as unknown[];
+    `);
     return rows.length > 0;
   }
 
@@ -83,7 +83,7 @@ export class PropertyService {
         municipio_ibge        AS "municipioIbge",
         uf,
         created_at            AS "createdAt"
-    `) as unknown[];
+    `);
     return rows[0] as Property;
   }
 }

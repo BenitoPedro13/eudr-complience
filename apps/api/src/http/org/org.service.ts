@@ -49,7 +49,7 @@ export class OrgService {
       ${this.SELECT}
       WHERE id = ${id}::uuid AND deleted_at IS NULL
     `);
-    return (rows[0] as unknown as Org) ?? null;
+    return (rows[0] as Org) ?? null;
   }
 
   async create(input: CreateOrg): Promise<Org> {
@@ -73,6 +73,6 @@ export class OrgService {
         locale,
         created_at  AS "createdAt"
     `);
-    return rows[0] as unknown as Org;
+    return rows[0] as Org;
   }
 }

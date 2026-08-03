@@ -33,7 +33,7 @@ export class PlotService {
         AND org_id = ${orgId}::uuid
         AND deleted_at IS NULL
       ORDER BY created_at DESC
-    `) as unknown[];
+    `);
     return rows as Plot[];
   }
 
@@ -55,7 +55,7 @@ export class PlotService {
         AND property_id = ${propertyId}::uuid
         AND org_id = ${orgId}::uuid
         AND deleted_at IS NULL
-    `) as unknown[];
+    `);
     return (rows[0] as Plot) ?? null;
   }
 
@@ -65,7 +65,7 @@ export class PlotService {
       WHERE id = ${propertyId}::uuid
         AND org_id = ${orgId}::uuid
         AND deleted_at IS NULL
-    `) as unknown[];
+    `);
     return rows.length > 0;
   }
 
@@ -89,7 +89,7 @@ export class PlotService {
         name,
         commodity,
         created_at        AS "createdAt"
-    `) as unknown[];
+    `);
     return rows[0] as Plot;
   }
 }

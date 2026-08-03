@@ -108,6 +108,9 @@ importers:
       globals:
         specifier: ^17.0.0
         version: 17.8.0
+      light-my-request:
+        specifier: 6.6.0
+        version: 6.6.0
       prettier:
         specifier: ^3.4.2
         version: 3.9.6

@@ -24,7 +24,10 @@ export class PlotGeometryController {
         if (result.rejected || !result.outcome) {
           return {
             status: 422 as const,
-            body: { message: result.message ?? 'Geometry rejected', status: 'rejected' as const },
+            body: {
+              message: result.message ?? 'Geometry rejected',
+              status: 'rejected' as const,
+            },
           };
         }
 
@@ -41,9 +44,15 @@ export class PlotGeometryController {
           return { status: 404 as const, body: { message: 'Plot not found' } };
         }
 
-        const geometry = await this.plotGeometryService.getLatest(orgId, plotId);
+        const geometry = await this.plotGeometryService.getLatest(
+          orgId,
+          plotId,
+        );
         if (!geometry) {
-          return { status: 404 as const, body: { message: 'No geometry found' } };
+          return {
+            status: 404 as const,
+            body: { message: 'No geometry found' },
+          };
         }
 
         return { status: 200 as const, body: geometry };

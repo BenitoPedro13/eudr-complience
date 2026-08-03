@@ -20,11 +20,11 @@ import { PlotGeometryModule } from './http/plot-geometry/plot-geometry.module';
  */
 @Module({
   imports: [
-    DbModule,        // @Global() — makes DB injectable everywhere in this app
-    OrgModule,       // POST /orgs, GET /orgs, GET /orgs/:orgId
-    PropertyModule,  // POST /orgs/:orgId/properties, GET /orgs/:orgId/properties, GET /orgs/:orgId/properties/:propertyId
-    PlotModule,          // POST /orgs/:orgId/properties/:propertyId/plots, ...
-    PlotGeometryModule,  // POST /orgs/:orgId/properties/:propertyId/plots/:plotId/geometries
+    DbModule, // @Global() — makes DB injectable everywhere in this app
+    OrgModule, // POST /orgs, GET /orgs, GET /orgs/:orgId
+    PropertyModule, // POST /orgs/:orgId/properties, GET /orgs/:orgId/properties, GET /orgs/:orgId/properties/:propertyId
+    PlotModule, // POST /orgs/:orgId/properties/:propertyId/plots, ...
+    PlotGeometryModule, // POST /orgs/:orgId/properties/:propertyId/plots/:plotId/geometries
   ],
   controllers: [HealthController],
   providers: [],

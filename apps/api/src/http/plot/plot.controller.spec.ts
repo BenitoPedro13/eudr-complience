@@ -8,6 +8,10 @@ import 'reflect-metadata';
 import { startPostGis, stopPostGis, getTestDb } from '@lastro/db';
 import { DB, DbModule } from '@lastro/core';
 import { sql } from 'drizzle-orm';
+import {
+  injectRequest,
+  type TestHttpMethod,
+} from '../../testing/inject-request';
 import { PlotModule } from './plot.module';
 
 /**
@@ -22,14 +26,8 @@ let orgId: string;
 let propertyId: string;
 let teardown: (() => Promise<void>) | undefined;
 
-function inject(method: string, url: string, payload?: unknown) {
-  return app.getHttpAdapter().getInstance().inject({
-    method,
-    url,
-    ...(payload
-      ? { headers: { 'content-type': 'application/json' }, payload }
-      : {}),
-  });
+function inject(method: TestHttpMethod, url: string, payload?: unknown) {
+  return injectRequest(app, method, url, payload);
 }
 
 beforeAll(async () => {
@@ -50,18 +48,18 @@ beforeAll(async () => {
   await app.getHttpAdapter().getInstance().ready();
 
   // Seed: org → property directly via SQL.
-  const orgRows = await db.execute(sql`
+  const orgRows = (await db.execute(sql`
     INSERT INTO organization (legal_name, org_type, country)
     VALUES ('Plot Test Org', 'exportador', 'BR')
     RETURNING id
-  `) as unknown[];
+  `)) as unknown[];
   orgId = (orgRows[0] as Record<string, unknown>)['id'] as string;
 
-  const propRows = await db.execute(sql`
+  const propRows = (await db.execute(sql`
     INSERT INTO property (org_id, name)
     VALUES (${orgId}::uuid, 'Plot Test Farm')
     RETURNING id
-  `) as unknown[];
+  `)) as unknown[];
   propertyId = (propRows[0] as Record<string, unknown>)['id'] as string;
 
   teardown = stopPostGis;

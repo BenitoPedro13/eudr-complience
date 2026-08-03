@@ -8,6 +8,10 @@ import 'reflect-metadata';
 import { sql } from 'drizzle-orm';
 import { startPostGis, stopPostGis, getTestDb } from '@lastro/db';
 import { DB, DbModule } from '@lastro/core';
+import {
+  injectRequest,
+  type TestHttpMethod,
+} from '../../testing/inject-request';
 import { PlotGeometryModule } from './plot-geometry.module';
 
 /**
@@ -52,14 +56,8 @@ const shiftedSquareGeometry = {
   ],
 };
 
-function inject(method: string, url: string, payload?: unknown) {
-  return app.getHttpAdapter().getInstance().inject({
-    method,
-    url,
-    ...(payload
-      ? { headers: { 'content-type': 'application/json' }, payload }
-      : {}),
-  });
+function inject(method: TestHttpMethod, url: string, payload?: unknown) {
+  return injectRequest(app, method, url, payload);
 }
 
 beforeAll(async () => {
@@ -79,25 +77,25 @@ beforeAll(async () => {
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
 
-  const orgRows = await db.execute(sql`
+  const orgRows = (await db.execute(sql`
     INSERT INTO organization (legal_name, org_type, country)
     VALUES ('Plot Geometry Test Org', 'exportador', 'BR')
     RETURNING id
-  `) as unknown[];
+  `)) as unknown[];
   orgId = (orgRows[0] as Record<string, unknown>)['id'] as string;
 
-  const propertyRows = await db.execute(sql`
+  const propertyRows = (await db.execute(sql`
     INSERT INTO property (org_id, name)
     VALUES (${orgId}::uuid, 'Geometry Test Farm')
     RETURNING id
-  `) as unknown[];
+  `)) as unknown[];
   propertyId = (propertyRows[0] as Record<string, unknown>)['id'] as string;
 
-  const plotRows = await db.execute(sql`
+  const plotRows = (await db.execute(sql`
     INSERT INTO plot (org_id, property_id, name, commodity)
     VALUES (${orgId}::uuid, ${propertyId}::uuid, 'Geometry Test Plot', 'coffee')
     RETURNING id
-  `) as unknown[];
+  `)) as unknown[];
   plotId = (plotRows[0] as Record<string, unknown>)['id'] as string;
 
   teardown = stopPostGis;
@@ -138,12 +136,14 @@ describe('POST /orgs/:orgId/properties/:propertyId/plots/:plotId/geometries', ()
     expect(body.vertexCount).toBeGreaterThanOrEqual(5);
     expect(body.validFrom).toBe('2026-01-01');
 
-    const subdivRows = await db.execute(sql`
+    const subdivRows = (await db.execute(sql`
       SELECT COUNT(*)::int AS count
       FROM plot_geometry_subdiv
       WHERE geometry_id = ${body.id}::uuid
-    `) as unknown[];
-    expect(Number((subdivRows[0] as Record<string, unknown>)['count'])).toBeGreaterThanOrEqual(1);
+    `)) as unknown[];
+    expect(
+      Number((subdivRows[0] as Record<string, unknown>)['count']),
+    ).toBeGreaterThanOrEqual(1);
   });
 
   it('increments version number on a second geometry submission', async () => {

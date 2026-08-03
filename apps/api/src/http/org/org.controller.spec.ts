@@ -7,6 +7,10 @@ import {
 import 'reflect-metadata';
 import { startPostGis, stopPostGis, getTestDb } from '@lastro/db';
 import { DB, DbModule } from '@lastro/core';
+import {
+  injectRequest,
+  type TestHttpMethod,
+} from '../../testing/inject-request';
 import { OrgModule } from './org.module';
 
 /**
@@ -52,17 +56,8 @@ afterAll(async () => {
 });
 
 // Convenience: typed inject helper.
-function inject(method: string, url: string, payload?: unknown) {
-  return app.getHttpAdapter().getInstance().inject({
-    method,
-    url,
-    ...(payload
-      ? {
-          headers: { 'content-type': 'application/json' },
-          payload,
-        }
-      : {}),
-  });
+function inject(method: TestHttpMethod, url: string, payload?: unknown) {
+  return injectRequest(app, method, url, payload);
 }
 
 // Unique CNPJ generator — avoids collisions across tests sharing one container.
@@ -176,7 +171,10 @@ describe('GET /orgs/:orgId', () => {
   });
 
   it('returns 404 for a non-existent UUID (AC-3.3)', async () => {
-    const res = await inject('GET', '/orgs/00000000-0000-0000-0000-000000000000');
+    const res = await inject(
+      'GET',
+      '/orgs/00000000-0000-0000-0000-000000000000',
+    );
     expect(res.statusCode).toBe(404);
   });
 });

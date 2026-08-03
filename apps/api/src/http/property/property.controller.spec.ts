@@ -8,6 +8,10 @@ import 'reflect-metadata';
 import { startPostGis, stopPostGis, getTestDb } from '@lastro/db';
 import { DB, DbModule } from '@lastro/core';
 import { sql } from 'drizzle-orm';
+import {
+  injectRequest,
+  type TestHttpMethod,
+} from '../../testing/inject-request';
 import { PropertyModule } from './property.module';
 
 /**
@@ -18,17 +22,11 @@ import { PropertyModule } from './property.module';
  */
 
 let app: NestFastifyApplication;
-let orgId: string;           // created once in beforeAll; reused across tests
+let orgId: string; // created once in beforeAll; reused across tests
 let teardown: (() => Promise<void>) | undefined;
 
-function inject(method: string, url: string, payload?: unknown) {
-  return app.getHttpAdapter().getInstance().inject({
-    method,
-    url,
-    ...(payload
-      ? { headers: { 'content-type': 'application/json' }, payload }
-      : {}),
-  });
+function inject(method: TestHttpMethod, url: string, payload?: unknown) {
+  return injectRequest(app, method, url, payload);
 }
 
 beforeAll(async () => {
@@ -49,11 +47,11 @@ beforeAll(async () => {
   await app.getHttpAdapter().getInstance().ready();
 
   // Seed org directly via SQL — PropertyModule tests don't import OrgModule.
-  const orgRows = await db.execute(sql`
+  const orgRows = (await db.execute(sql`
     INSERT INTO organization (legal_name, org_type, country)
     VALUES ('Property Test Org', 'exportador', 'BR')
     RETURNING id
-  `) as unknown[];
+  `)) as unknown[];
   orgId = (orgRows[0] as Record<string, unknown>)['id'] as string;
 
   teardown = stopPostGis;
