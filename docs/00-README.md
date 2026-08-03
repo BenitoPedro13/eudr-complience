@@ -10,7 +10,7 @@ Working title: **Lastro** (placeholder — "lastro" = backing/collateral/ballast
 | 2. Domain model and data dictionary | `02-domain-model-and-data-dictionary.md` | Draft |
 | 3. System architecture | `03-system-architecture.md` | Draft — rev 3 (TypeScript / NestJS) |
 | 4. Per-stage technical specification | `04-per-stage-technical-specification.md` | Draft — includes §4.0 fixture tiers |
-| 5. Data source register | `05-data-source-register.md` | Draft — 3 sources cleared (`mapbiomas_brasil`/`alerta`, `hansen_gfc`); V-23 substantially resolved (CNUC likely CC-BY on MMA data host); V-28 (PRODES/DETER ShareAlike scope) is the remaining top open item — needs legal consult |
+| 5. Data source register | `05-data-source-register.md` | Draft — 4 sources cleared (`mapbiomas_brasil`/`alerta`, `hansen_gfc`, `icmbio_cnuc`); V-23 **fully closed** 2026-08-03 (CNUC CC-BY confirmed at dataset level via CKAN API, package id `44b6dc8a`); V-28 (PRODES/DETER ShareAlike scope) is the remaining top open item — needs legal consult |
 | 6. Mobile application specification | `06-mobile-application-specification.md` | Draft — deferred to v1 (D-01); constraints and v1 requirements documented |
 | 7. UX and UI specification | `07-ux-ui-specification.md` | Draft — design constraints, verdict display rules, IA, reconciliation UI, copy guidelines |
 | 8. QA and validation strategy | `08-qa-and-validation-strategy.md` | Draft — fixture tiers, test pyramid, accuracy benchmarks, regression policy, CI gates |
