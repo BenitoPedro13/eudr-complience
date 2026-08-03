@@ -22,7 +22,7 @@ Cattle transit documents (GTA) are **excluded from this register**. Cattle is de
 | `prodes_amazonia` | PRODES Amazônia | INPE | `NULL` | Medium | V-28: CC-BY-SA claimed site-wide; scope over raw geodata unconfirmed |
 | `prodes_outros_biomas` | PRODES Cerrado / Pantanal / Pampa / Mata Atlântica / Caatinga ("PRODES Brasil") | INPE | `NULL` | Low | Same as above, plus V-30 (year convention unconfirmed) |
 | `deter` | DETER-B | INPE | `NULL` | Low | Same licence question; V-29 (MMU contested) |
-| `ibama_embargos` | IBAMA áreas embargadas | IBAMA | `NULL` | Low | V-24: two overlapping datasets, two different stated licences |
+| `ibama_embargos` | IBAMA áreas embargadas | IBAMA | **`true`** | Medium | V-24 resolved: use Dataset A (`fiscalizacao-termo-de-embargo`, `other-open`, isopen:true). V-25 open: publication-lag SLA after embargo lift unconfirmed. |
 | `funai_terras_indigenas` | FUNAI terras indígenas | FUNAI | `NULL` | Low | V-26: attribution-only clause, ambiguous on commercial derivatives |
 | `icmbio_cnuc` | ICMBio/CNUC conservation units | ICMBio / MMA | `NULL` | **Lowest — direct conflict** | V-23: institutional site says CC-BY-**ND** (blocks outright); data host says CC-BY |
 | `mte_lista_suja` | MTE Cadastro de Empregadores ("lista suja") | Ministério do Trabalho e Emprego | `NULL` | Medium | V-34: no dataset-specific licence; also see D-22 on verdict-rule design |
@@ -194,7 +194,7 @@ Given the discovery of `jrc_gfc2020`, **deprioritise ingesting TMF for v0** — 
 | **Known reliability problems** | **No authoritative source found either confirming or ruling out a lag between an embargo being lifted and the public dataset reflecting it.** This is a real gap, not a resolved non-issue — a TCU audit found general delays in IBAMA's sanctioning-process administration, and a MapBiomas "good practices" guide for remote embargo monitoring implies known verification gaps exist, but neither directly quantifies publication lag for this specific dataset. Given the verdict table treats active embargo as an automatic `non_compliant` trigger (§4.3.4 rule 4), a stale "still embargoed" record is a **false non_compliant risk** — the AC-3.5 concern, but in the opposite direction from where that criterion currently looks (AC-3.5 guards against false accept; this is closer to a false reject, still worth guarding since it costs a customer a shipment wrongly). |
 | **Fallback** | None — this is the only public embargo register. |
 
-`[VERIFY: which of the two datasets is the intended system-of-record, and confirm its actual licence terms directly (the ODbL text itself, or "Outra (Aberta)"'s linked terms) before setting commercial_use_ok. V-24. Separately: check IBAMA's Instrução Normativa 8/2024 for any stated SLA on updating the public registry after an embargo is lifted. V-25.]`
+`[V-24 RESOLVED 2026-08-03: use Dataset A — "Fiscalização - termo de embargo" (CKAN id 4b292c2e-56bb-4639-9ea2-a9b02fea9558). Licence: other-open / isopen:true — no named ShareAlike, commercially usable. Do NOT use Dataset B ("Termos de Embargo", ODbL) — ODbL ShareAlike on the database is incompatible. Ingestion: scheduled CSV/JSON bulk download from dadosabertos.ibama.gov.br, no WFS/REST API. Schema confirmed to include GEOM_AREA_EMBARGADA (WKT polygon), SIT_DESEMBARGO, TIPO_DESEMBARGO (Administrativo/Judicial/Cadastro de PRA), DAT_DESEMBARGO. V-25 still open: no confirmed SLA on publication lag after an embargo is administratively or judicially lifted. False-reject risk (a plot still showing as embargoed when it has been lifted) remains unquantified — treat active embargo as a flag for manual review, not an automatic non_compliant block, until V-25 is resolved.]`
 
 ### 5.4.2 `funai_terras_indigenas` — FUNAI terras indígenas
 
@@ -314,8 +314,8 @@ INSERT INTO data_source (key, display_name, authority, licence, licence_url, com
 ('jrc_tmf', 'JRC Tropical Moist Forest', 'European Commission JRC', 'Copernicus Regulation boilerplate, not confirmed against the TMF-specific page', 'https://forobs.jrc.ec.europa.eu/TMF/data', NULL, 30, NULL,
  'V-31. Deprioritised for v0 in favour of jrc_gfc2020 - coarser resolution, answers a question (long time series) v0 does not need.'),
 
-('ibama_embargos', 'IBAMA áreas embargadas', 'IBAMA', 'Conflicting: ODbL on one dataset, "Outra (Aberta)" on the overlapping other', 'https://dadosabertos.ibama.gov.br/dataset/termos-de-embargo', NULL, NULL, NULL,
- 'V-24, V-25. Two overlapping datasets, different licences and different freshness (2024-03-28 vs. daily-claimed) - pick a system-of-record before use. No confirmed SLA on updating after an embargo lift.'),
+('ibama_embargos', 'IBAMA áreas embargadas', 'IBAMA', 'other-open (Outra (Aberta), isopen:true)', 'https://dadosabertos.ibama.gov.br/dataset/fiscalizacao-termo-de-embargo', true, NULL, NULL,
+ 'V-24 resolved 2026-08-03: Dataset A (fiscalizacao-termo-de-embargo, CKAN 4b292c2e) selected. Licence other-open, no ShareAlike. CSV/JSON bulk download, daily cadence claimed. Schema includes GEOM_AREA_EMBARGADA (WKT), judicial-lifting status fields. V-25 open: publication lag after embargo lift unconfirmed — treat embargo flag as manual-review trigger, not automatic non_compliant, until resolved.'),
 
 ('funai_terras_indigenas', 'FUNAI terras indígenas', 'FUNAI', 'Attribution-only reproduction clause, not a named standard licence', 'https://www.gov.br/funai/pt-br/atuacao/terras-indigenas/geoprocessamento-e-mapas/geprocessamento', NULL, NULL, NULL,
  'V-26. Which land-status tier (Em Estudo through Regularizada) should trigger a legality finding is an undecided product/legal question.'),

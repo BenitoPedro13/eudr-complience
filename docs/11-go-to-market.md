@@ -52,7 +52,7 @@ Commission Implementing Regulation (EU) 2025/1093 classified Brazil as **standar
 
 **Sales motion**: sell through the cooperative. "Your supplier uses Lastro — here is your buyer login." No cold EU sales needed to start.
 
-**Pricing signal**: a SaaS pass-through fee on each dossier accessed by the buyer, or a flat annual buyer-view subscription (€200–500/year). Low friction: the cooperative's supplier relationship brings the buyer in.
+**Pricing signal**: a SaaS pass-through fee on each dossier accessed by the buyer, or a flat annual buyer-view subscription (€1,000–2,000/year). Calibrated against Q10 research (2026-08-03): SME EU importers pay €700–1,800/year for single-regulation EUDR tools; enterprise buyers pay €10,000–50,000+/year for multi-regulation platforms. A buyer-view module that eliminates 15–45 hours of supplier-outreach labour per year (€600–3,600 in staff cost for a typical SME importer) is worth €1,000–2,000/year at well under 1x payback. Low friction: the cooperative's supplier relationship brings the buyer in.
 
 ### Segment C — Exploratory: sindicatos, OCB federations, state secretariats
 

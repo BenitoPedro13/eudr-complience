@@ -18,7 +18,14 @@ This question is closed. V-01 in the deferred register remains correct.
 
 **Q2. What is the exact enforcement posture of the first EU member states to announce compliance checks?**
 
-*Updated context:* EUDR applies from 30 December 2026 (large/medium operators, Regulation EU 2025/2650) — 5 months away. Member states are still setting up competent authority frameworks. The July 2026 simplification package (IP/26/941) introduced a mandatory contingency plan for Information System unavailability, suggesting enforcement will not begin on zero-notice. The question remains open but is now more specific: which member states have named their competent authorities under Art. 14, and what is the publicly announced enforcement approach (risk-based inspections vs. blanket checks)? Germany and France remain the most active in pre-application policy discussions. A cooperative's EU buyer in Hamburg faces a different practical risk profile than one in Lisbon, and the answer shapes how Lastro should frame urgency to different segments.
+*Partially answered 2026-08-03:* Competent authorities have now been designated in 24 of 27 EU member states (as of early 2026, per LinkedIn update and nadar.earth list). Key designations for Lastro's target market:
+
+- **Germany** — Bundesanstalt für Landwirtschaft und Ernährung (BLE), Unit 52, Bonn. Email: `Entwaldungsfreie-Produkte@ble.de`. Germany imports the largest share of Brazilian coffee into the EU. BLE is a well-resourced federal agency, not a lightweight desk.
+- **France** — Dual authority: Ministry of Ecological Transition (CGDD) and Ministry of Agriculture (DGPE). Both active. France is the second-largest EU coffee importer and the largest EU chocolate market.
+- **Netherlands** — NVWA (Netherlands Food and Consumer Product Safety Authority), Utrecht. The Netherlands is the main EU port of entry for Brazilian coffee (Rotterdam) and cocoa.
+- **Belgium** — Federal Environmental Inspection Service; email `eudr@health.fgov.be`; website `eudr.be`.
+
+What remains open: the *enforcement approach* (risk-based prioritisation vs. volume-based inspection rates, and any announced grace period or early-warning period before penalties are issued). The competent authority list confirms readiness; it does not confirm enforcement posture. The TracePlot cost article (April 2026) notes no publicly announced grace period is attached to either deadline. This question is partially closed; the enforcement-posture half requires monitoring through July–December 2026 as the deadline approaches.
 
 **Q3. ~~Does an EU subsidiary of a Brazilian exporter that acts as importer of record trigger operator obligations back to the parent?~~ SUBSTANTIALLY CLOSED 2026-08-03 (residual legal-opinion element remains).**
 
@@ -78,13 +85,36 @@ This is the discovery-call question, restated. Five calls, three questions: (1) 
 
 The GTM section (§11.4) assumes sindicato rural as the channel. The alternative hypothesis is that the agronomy consultant who already visits the cooperative and signs off on CAR submissions is the right influence node — they control the data workflow and have an existing trusted relationship. Answer this by asking, in the discovery calls: "who do you call when you have a question about your CAR registration?"
 
-**Q10. What does a mid-size EU roaster or chocolate maker currently pay for EUDR compliance tooling?**
+**Q10. ~~What does a mid-size EU roaster or chocolate maker currently pay for EUDR compliance tooling?~~ SUBSTANTIALLY CLOSED 2026-08-03.**
 
-Before pricing the buyer-view pass-through, know what the buyer already spends. If they are paying €5,000/year to Sourcemap or Satelligence, a €200/year Lastro buyer-view subscription is an easy upsell. If they are paying nothing (using a free trader portal), the buyer-side revenue opportunity is small and the pricing model should focus entirely on the cooperative side.
+Confirmed pricing ranges (TracePlot market analysis, April 2026; Toolradar; eudr-magazin.de):
+
+**Enterprise tier (Sourcemap, Satelligence, osapiens, SAP integrations):**
+- Setup: €5,000–90,000
+- Annual licence: €10,000–50,000+ (often well above €50k once implementation included)
+- Covers multi-regulation compliance (CSRD, PPWR, LkSG, EUDR together)
+- Target: 500+ employee companies with dedicated compliance functions
+- Sourcemap positions itself as the only "turnkey" EUDR solution with ERP integration and DDS submission
+
+**SME tier (TracePlot, purpose-built single-regulation tools):**
+- €59–150/month (TracePlot: €59/month, €49 deposit; scales with verification volume not seat count)
+- Full first-year cost for a 30-person importer with 18 suppliers: ~€4,000–5,000 all-in (software + supplier outreach labour + optional legal review)
+- Ongoing annual cost from year 2: €700–1,800
+
+**GTM implications for Lastro:**
+1. The cooperative-side buyer (EU mid-size roaster or chocolate maker with 2–20 sustainability staff) is likely already paying €10,000–50,000/year to an enterprise tool *or* nothing (free trader portal). If the former, Lastro's buyer-view pass-through can be priced at €2,000–5,000/year as a supplement. If the latter, Lastro needs to be the primary tool for the EU buyer — harder sell.
+2. A €200/year Lastro buyer-view subscription was underpriced in the original GTM assumption. The SME market pays €700–1,800/year for a single-tool, so €1,000–2,000/year is defensible for a buyer-view module that solves the "get structured data from my Brazilian cooperative" problem.
+3. The supplier-outreach cost (1–3 hours per supplier) is the hidden cost that enterprise tools don't solve and Lastro should. If Lastro's cooperative-side product produces structured, verified dossier links, the EU buyer's outreach cost drops to near zero — that is a concrete quantifiable value proposition for the buyer side.
 
 **Q11. What is the actual update frequency of the CECAFÉ Brazilian Coffee Platform for individual farmer data, and does it resolve CAR polygon discrepancies or just reference the CAR database?**
 
-If CECAFÉ's platform resolves CAR polygon discrepancies (the reconciliation problem), the wedge narrows significantly for coffee. If it only ingests CAR records as-is and does not match them against delivery records, the reconciliation gap remains. Confirm by reviewing CECAFÉ's own technical documentation or by speaking to a cooperative that already uses the platform.
+*Partially answered 2026-08-03:* CECAFÉ's platform is described as a "socio-environmental monitoring platform" presented to the European Parliament in Brussels, designed to demonstrate the sustainability of Brazilian coffees. A cropgpt.ai analysis of the EU-LatAm cooperation meetings (October 2025) notes that the approach relies on "integration of Brazilian government databases" (i.e. CAR, PRODES, SFB systems) — which is structurally the same approach as Lastro and CONAB's Parque Cafeeiro: ingest existing public-sector data and surface it.
+
+The critical distinction remains unconfirmed from a primary source: whether CECAFÉ's platform performs **lot-level reconciliation** (matching which member's deliveries correspond to which CAR polygon) or only **producer-level compliance checking** (does this CPF/CAR have a compliant polygon or not). A LinkedIn analysis by a compliance consultant (2026) explicitly notes that "a polygon whose evidentiary chain begins and ends with a self-declared CAR perimeter" is the core EU competent authority concern — implying that platforms that only reference CAR data without reconciliation are insufficient.
+
+**Working hypothesis (not yet confirmed from primary source):** CECAFÉ's platform, like CONAB Parque Cafeeiro, ingests CAR records and runs PRODES/DETER overlay checks per producer. It does not solve the delivery-record-to-CAR-polygon matching problem for cooperatives that commingle lots from multiple producers. If this hypothesis is correct, the product wedge holds: Lastro's reconciliation engine is the differentiator, and CECAFÉ's platform is complementary infrastructure, not a competitor.
+
+**Next action:** Ask in a discovery call — "do you already use the CECAFÉ platform, and if so, does it tell you which member's coffee is in which lot?"
 
 ---
 
@@ -104,4 +134,4 @@ V-08. The question is: is the transform a null transform (SIRGAS 2000 and WGS84 
 
 ---
 
-*Total open questions: 14 originally. Q1 closed; Q3 substantially closed; Q6 closed; Q7 substantially closed. Remaining open: Q2, Q4, Q5 (partially), Q8–Q14 (10 items). Of those 10, Q8–Q11 require discovery calls; Q12–Q14 require code or data access; Q4–Q5 require legal consult or licence confirmation.*
+*Total open questions: 14 originally. Closed: Q1, Q6. Substantially closed: Q3, Q7, Q10. Partially answered: Q2, Q5, Q11. Remaining fully open: Q4 (requires IP lawyer), Q8 (discovery calls), Q9 (discovery calls), Q12 (CAR pilot download), Q13 (PostGIS fixture), Q14 (Docker/PostGIS). Q4/V-28 (PRODES ShareAlike scope) remains the single highest-value unresolved item.*
