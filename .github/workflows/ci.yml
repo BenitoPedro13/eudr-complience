@@ -43,10 +43,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
 
       - name: Build apps/api image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: infra/Dockerfile.api
@@ -57,7 +57,7 @@ jobs:
           tags: lastro-api:ci
 
       - name: Build apps/worker image (GDAL + tippecanoe from source)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: infra/Dockerfile.worker
@@ -101,11 +101,39 @@ jobs:
             -e POSTGRES_DB=lastro \
             postgis/postgis@sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5
 
+          # The image starts a temporary PostgreSQL server while initializing
+          # the data directory, stops it, then starts the final server. A plain
+          # pg_isready loop can observe that temporary server and race the
+          # shutdown ("accepting connections" followed by "rejecting
+          # connections"). Wait until initialization has finished before
+          # probing the final server.
+          for _ in $(seq 1 60); do
+            if docker logs postgis-smoke 2>&1 | grep -q 'PostgreSQL init process complete'; then
+              initialized=1
+              break
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' postgis-smoke)" != "true" ]; then
+              echo "::error::PostGIS exited during initialization"
+              docker logs postgis-smoke
+              exit 1
+            fi
+            sleep 1
+          done
+          if [ "${initialized:-0}" != "1" ]; then
+            echo "::error::PostGIS initialization timed out"
+            docker logs postgis-smoke
+            exit 1
+          fi
+
           for _ in $(seq 1 30); do
-            if docker exec postgis-smoke pg_isready -U lastro -d lastro; then break; fi
+            if docker exec postgis-smoke pg_isready -U lastro -d lastro >/dev/null; then ready=1; break; fi
             sleep 2
           done
-          docker exec postgis-smoke pg_isready -U lastro -d lastro
+          if [ "${ready:-0}" != "1" ]; then
+            echo "::error::PostGIS final server did not become ready"
+            docker logs postgis-smoke
+            exit 1
+          fi
 
           docker run -d --name api-smoke --network smoke -p 3000:3000 \
             -e NODE_ENV=production \
