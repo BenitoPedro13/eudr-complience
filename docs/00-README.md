@@ -10,7 +10,7 @@ Working title: **Lastro** (placeholder — "lastro" = backing/collateral/ballast
 | 2. Domain model and data dictionary | `02-domain-model-and-data-dictionary.md` | Draft |
 | 3. System architecture | `03-system-architecture.md` | Draft — rev 3 (TypeScript / NestJS) |
 | 4. Per-stage technical specification | `04-per-stage-technical-specification.md` | Draft — includes §4.0 fixture tiers |
-| 5. Data source register | — | Next |
+| 5. Data source register | `05-data-source-register.md` | Draft — 3 sources cleared (`mapbiomas_brasil`/`alerta`, `hansen_gfc`), `icmbio_cnuc` licence conflict is the top open item |
 | 6. Mobile application specification | — | Blocked |
 | 7. UX and UI specification | — | Blocked |
 | 8. QA and validation strategy | — | Blocked |
