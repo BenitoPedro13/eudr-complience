@@ -10,17 +10,19 @@ Working title: **Lastro** (placeholder — "lastro" = backing/collateral/ballast
 | 2. Domain model and data dictionary | `02-domain-model-and-data-dictionary.md` | Draft |
 | 3. System architecture | `03-system-architecture.md` | Draft — rev 3 (TypeScript / NestJS) |
 | 4. Per-stage technical specification | `04-per-stage-technical-specification.md` | Draft — includes §4.0 fixture tiers |
-| 5. Data source register | `05-data-source-register.md` | Draft — 3 sources cleared (`mapbiomas_brasil`/`alerta`, `hansen_gfc`), `icmbio_cnuc` licence conflict is the top open item |
-| 6. Mobile application specification | — | Blocked |
-| 7. UX and UI specification | — | Blocked |
-| 8. QA and validation strategy | — | Blocked |
-| 9. Security, audit and reproducibility | — | Blocked |
-| 10. Delivery plan | — | Blocked |
-| 11. Go to market | — | Blocked |
-| 12. Open questions | — | Blocked |
+| 5. Data source register | `05-data-source-register.md` | Draft — 3 sources cleared (`mapbiomas_brasil`/`alerta`, `hansen_gfc`); V-23 substantially resolved (CNUC likely CC-BY on MMA data host); V-28 (PRODES/DETER ShareAlike scope) is the remaining top open item — needs legal consult |
+| 6. Mobile application specification | `06-mobile-application-specification.md` | Draft — deferred to v1 (D-01); constraints and v1 requirements documented |
+| 7. UX and UI specification | `07-ux-ui-specification.md` | Draft — design constraints, verdict display rules, IA, reconciliation UI, copy guidelines |
+| 8. QA and validation strategy | `08-qa-and-validation-strategy.md` | Draft — fixture tiers, test pyramid, accuracy benchmarks, regression policy, CI gates |
+| 9. Security, audit and reproducibility | `09-security-audit-reproducibility.md` | Draft — threat model, auth/role model, LGPD obligations, audit log, manifest hash schema (AC-5.10), supply-chain hardening |
+| 10. Delivery plan | `10-delivery-plan.md` | Draft — Phase 0 (in progress), Phase 1–3 plan; ordering constraints; risk register |
+| 11. Go to market | `11-go-to-market.md` | Draft — updated for post-deadline enforcement context; customer segmentation; pricing model; GTM sequence |
+| 12. Open questions | `12-open-questions.md` | Draft — 14 open questions with named next actions |
 | **90. Deferred register** | `90-deferred-register.md` | **Living — update on every deferral** |
 
 Sections 1–3 fix the entity model and service boundaries that everything downstream inherits.
+
+**All 12 spec sections are now drafted.** Sections 6–12 were completed 2026-08-03 following a verification sprint that resolved V-01 (4 ha threshold confirmed from EUR-Lex consolidated text), V-02 (both application deadlines have already passed — large/medium 30 Dec 2025, micro/small 30 Jun 2026; EUDR is in force now), V-23 (CNUC licence substantially resolved as CC-BY on the MMA data host), and V-19 (CONAB Plataforma Parque Cafeeiro and CECAFÉ Brazilian Coffee Platform confirmed as live free platforms, but neither solves CAR polygon reconciliation — the product wedge holds). V-28 (PRODES/DETER ShareAlike scope) remains the single most valuable unresolved item; it requires a Brazilian IP-law consult, not more desk research.
 
 **Code scaffolding has started** (`docs/tasks/TASK-week1-scaffold.md`): the pnpm/Turborepo
 monorepo skeleton exists, and all three week-1 spikes named in §4.6 and the deferred register
