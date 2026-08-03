@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { DbModule } from '@lastro/core';
 import { HealthController } from './health/health.controller';
 import { OrgModule } from './http/org/org.module';
+import { PropertyModule } from './http/property/property.module';
+import { PlotModule } from './http/plot/plot.module';
 
 /**
  * Root application module for `apps/api`.
@@ -17,8 +19,10 @@ import { OrgModule } from './http/org/org.module';
  */
 @Module({
   imports: [
-    DbModule,   // @Global() — makes DB injectable everywhere in this app
-    OrgModule,  // POST /orgs, GET /orgs, GET /orgs/:orgId
+    DbModule,        // @Global() — makes DB injectable everywhere in this app
+    OrgModule,       // POST /orgs, GET /orgs, GET /orgs/:orgId
+    PropertyModule,  // POST /orgs/:orgId/properties, GET /orgs/:orgId/properties, GET /orgs/:orgId/properties/:propertyId
+    PlotModule,      // POST /orgs/:orgId/properties/:propertyId/plots, ...
   ],
   controllers: [HealthController],
   providers: [],
