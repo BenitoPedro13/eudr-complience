@@ -1,6 +1,8 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
-import { DB, type Db } from '@lastro/core';
+import { DB } from '@lastro/core';
+
+type SqlExecutor = { execute(query: unknown): Promise<unknown[]> };
 import type { Org, CreateOrg } from '@lastro/contracts';
 
 /**
@@ -16,7 +18,7 @@ import type { Org, CreateOrg } from '@lastro/contracts';
  */
 @Injectable()
 export class OrgService {
-  constructor(@Inject(DB) private readonly db: Db) {}
+  constructor(@Inject(DB) private readonly db: SqlExecutor) {}
 
   // Reusable SELECT fragment.  All queries share this projection so the
   // column-to-field mapping is defined exactly once.

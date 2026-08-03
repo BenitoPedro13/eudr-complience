@@ -1,6 +1,8 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
-import { DB, type Db } from '@lastro/core';
+import { DB } from '@lastro/core';
+
+type SqlExecutor = { execute(query: unknown): Promise<unknown[]> };
 import type { Plot, CreatePlot } from '@lastro/contracts';
 
 /**
@@ -15,7 +17,7 @@ import type { Plot, CreatePlot } from '@lastro/contracts';
  */
 @Injectable()
 export class PlotService {
-  constructor(@Inject(DB) private readonly db: Db) {}
+  constructor(@Inject(DB) private readonly db: SqlExecutor) {}
 
   async list(orgId: string, propertyId: string): Promise<Plot[]> {
     const rows = await this.db.execute(sql`

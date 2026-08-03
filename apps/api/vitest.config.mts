@@ -12,8 +12,9 @@ export default mergeConfig(baseConfig, {
   test: {
     root: "./",
     include: ["src/**/*.spec.ts"],
-    hookTimeout: 120_000,  // testcontainers can take up to 60 s on cold Docker pull
-    testTimeout: 30_000,
+    hookTimeout: 300_000,  // testcontainers can take up to 60 s on cold Docker pull
+    testTimeout: 60_000,
+    fileParallelism: false, // avoid starting multiple PostGIS containers at once
   },
   plugins: [
     swc.vite({

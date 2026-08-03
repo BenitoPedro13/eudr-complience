@@ -4,6 +4,7 @@ import { HealthController } from './health/health.controller';
 import { OrgModule } from './http/org/org.module';
 import { PropertyModule } from './http/property/property.module';
 import { PlotModule } from './http/plot/plot.module';
+import { PlotGeometryModule } from './http/plot-geometry/plot-geometry.module';
 
 /**
  * Root application module for `apps/api`.
@@ -22,7 +23,8 @@ import { PlotModule } from './http/plot/plot.module';
     DbModule,        // @Global() — makes DB injectable everywhere in this app
     OrgModule,       // POST /orgs, GET /orgs, GET /orgs/:orgId
     PropertyModule,  // POST /orgs/:orgId/properties, GET /orgs/:orgId/properties, GET /orgs/:orgId/properties/:propertyId
-    PlotModule,      // POST /orgs/:orgId/properties/:propertyId/plots, ...
+    PlotModule,          // POST /orgs/:orgId/properties/:propertyId/plots, ...
+    PlotGeometryModule,  // POST /orgs/:orgId/properties/:propertyId/plots/:plotId/geometries
   ],
   controllers: [HealthController],
   providers: [],

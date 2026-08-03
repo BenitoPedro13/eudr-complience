@@ -17,3 +17,12 @@ export type {
   CreatePlot,
   Commodity,
 } from "./property-plot.contract.js";
+export {
+  plotGeometryContract,
+  AddPlotGeometrySchema,
+  PlotGeometrySchema,
+} from "./plot-geometry.contract.js";
+export type {
+  AddPlotGeometry,
+  PlotGeometry,
+} from "./plot-geometry.contract.js";

@@ -39,7 +39,7 @@ describe('HealthController (D-18 spike — Vitest + Nest decorator metadata)', (
     });
 
     afterAll(async () => {
-      await app.close();
+      await app?.close();
     });
 
     it('returns a 200 with an ok status', async () => {
