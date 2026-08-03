@@ -31,6 +31,15 @@
 $ pnpm install
 ```
 
+## Local development
+
+1. Copy `.env.example` to `.env` at the repo root (values already match `infra/docker-compose.yml`'s credentials).
+2. Start the persistent PostGIS + MinIO containers: `docker compose -f infra/docker-compose.yml up -d`.
+3. Apply migrations once: `pnpm --filter @lastro/db migrate`.
+4. `pnpm --filter @lastro/api dev` — loads `.env` and runs `nest start --watch` against that persistent database. Data survives restarts; the container/volume is only removed by an explicit `docker compose down -v`.
+
+`pnpm test` is separate and intentionally does **not** use this database — it boots a fresh, disposable PostGIS container per test file via testcontainers (`packages/db/src/testing/`), migrated from scratch every run. That isolation is required (no mocking the database, AC-5.10) and is not a substitute for the dev database above.
+
 ## Compile and run the project
 
 ```bash
