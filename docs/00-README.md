@@ -1,0 +1,55 @@
+# EUDR Compliance Platform — Specification
+
+Working title: **Lastro** (placeholder — "lastro" = backing/collateral/ballast; the evidence that backs a claim).
+
+## Status
+
+| Section | File | Status |
+|---|---|---|
+| 1. Product definition and scope | `01-product-definition-and-scope.md` | Draft |
+| 2. Domain model and data dictionary | `02-domain-model-and-data-dictionary.md` | Draft |
+| 3. System architecture | `03-system-architecture.md` | Draft — rev 3 (TypeScript / NestJS) |
+| 4. Per-stage technical specification | `04-per-stage-technical-specification.md` | Draft — includes §4.0 fixture tiers |
+| 5. Data source register | — | Next |
+| 6. Mobile application specification | — | Blocked |
+| 7. UX and UI specification | — | Blocked |
+| 8. QA and validation strategy | — | Blocked |
+| 9. Security, audit and reproducibility | — | Blocked |
+| 10. Delivery plan | — | Blocked |
+| 11. Go to market | — | Blocked |
+| 12. Open questions | — | Blocked |
+| **90. Deferred register** | `90-deferred-register.md` | **Living — update on every deferral** |
+
+Sections 1–3 fix the entity model and service boundaries that everything downstream inherits.
+
+`90-deferred-register.md` is the single place where anything postponed is written down: compliance obligations v0 does not meet (`C-xx`, hard deadlines), factual claims still unverified (`V-xx`), and technical debt taken deliberately (`D-xx`, triggers not deadlines). Nothing gets deferred silently. Three items must be resolved before much else is worth building — see "Ordering rules" at the foot of that file.
+
+## Stack (decided)
+
+All-TypeScript pnpm + Turborepo monorepo.
+
+| Layer | Choice |
+|---|---|
+| Backend | **NestJS** + Fastify, `apps/api` |
+| Workers | NestJS standalone context + `graphile-worker`, `apps/worker` |
+| Contract | `ts-rest` + Zod in `packages/contracts` — typed end to end, no codegen |
+| Frontend | Next.js 15 App Router, MapLibre GL + PMTiles |
+| Data | PostgreSQL 16 + PostGIS 3.4, Drizzle in `packages/db` (single schema owner) |
+| Heavy lifting | PostGIS (C++) and GDAL/tippecanoe CLI — not application code |
+| Objects | Cloudflare R2 |
+| Tests | Vitest + testcontainers against **real PostGIS**, `fast-check`, golden fixtures |
+
+Rationale, rejected alternatives, and the trigger for ever adding Go are in `03-system-architecture.md` §3.2 and §3.7.
+
+## Conventions used in these documents
+
+- `[VERIFY: …]` — a factual claim I could not confirm from first principles. Treat every one of these as a to-do. Do not build on an unverified claim that has legal consequence.
+- **Challenge** blocks — places where the brief's assumption appears to be wrong. Four of them in section 1 are material enough to change scope.
+- CRS is always stated explicitly. Any geometry without a stated CRS in this spec is a bug in the spec.
+- Money in BRL. Areas in hectares. Volumes in kilograms. Timestamps in UTC, `timestamptz`.
+
+## The one-line summary of the recommendation
+
+Build a **supplier-side evidence system for Brazilian cooperatives and exporters** that ingests existing CAR polygons in bulk, reconciles them against production plots, overlays them against already-published deforestation and legality layers, and emits a per-shipment evidence pack their EU buyer can attach to a Due Diligence Statement.
+
+Do not build custom satellite change detection in v0. Do not build the mobile app in v0. Both are section-1 arguments, not throwaway remarks.
