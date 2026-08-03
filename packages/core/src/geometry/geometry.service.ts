@@ -87,7 +87,7 @@ export class GeometryService {
   async repair(raw: GeometryWkb, opts: RepairOptions = {}): Promise<RepairOutcome> {
     const method = opts.method ?? 'structure';
 
-    const [row] = await this.db.execute(sql`
+    const _repairRows = await this.db.execute(sql`
       WITH
         input AS (
           SELECT ST_GeomFromWKB(decode(${raw}, 'hex')) AS g
@@ -128,7 +128,8 @@ export class GeometryService {
         (SELECT area_ha_before FROM validity)         AS area_ha_before,
         e.area_ha_after
       FROM extracted e
-    `);
+    `) as unknown[];
+    const row = _repairRows[0] as Record<string, unknown>;
 
     const isValid       = row['is_valid'] as boolean;
     const reason        = row['reason'] as string;
@@ -172,9 +173,10 @@ export class GeometryService {
    * Uses `geography` cast for sub-metre accuracy globally (§4.2.2).
    */
   async areaHaGeodesic(wkb: GeometryWkb): Promise<number> {
-    const [row] = await this.db.execute(sql`
+    const _areaRows = await this.db.execute(sql`
       SELECT ST_Area(ST_GeomFromWKB(decode(${wkb}, 'hex'))::geography) / 10000 AS area_ha
-    `);
+    `) as unknown[];
+    const row = _areaRows[0] as Record<string, unknown>;
     return Number(row['area_ha']);
   }
 

@@ -27,18 +27,20 @@ import { GeometryService } from './geometry.service.js';
 
 /** Convert WKT → WKB hex using the test PostGIS instance. */
 async function wktToWkb(db: DbClient, wkt: string, srid = 4326): Promise<string> {
-  const [row] = await db.execute(sql`
+  const rows = await db.execute(sql`
     SELECT encode(ST_AsBinary(ST_GeomFromText(${wkt}, ${sql.raw(String(srid))})), 'hex') AS wkb
-  `);
+  `) as unknown[];
+  const row = rows[0] as Record<string, unknown>;
   return row['wkb'] as string;
 }
 
 /** Assert a WKB geometry is valid according to PostGIS. */
 async function assertValid(db: DbClient, wkb: string): Promise<void> {
-  const [row] = await db.execute(sql`
+  const rows = await db.execute(sql`
     SELECT ST_IsValid(ST_GeomFromWKB(decode(${wkb}, 'hex'))) AS ok,
            ST_IsValidReason(ST_GeomFromWKB(decode(${wkb}, 'hex'))) AS reason
-  `);
+  `) as unknown[];
+  const row = rows[0] as Record<string, unknown>;
   expect(row['ok'], `geometry invalid: ${String(row['reason'])}`).toBe(true);
 }
 
@@ -123,13 +125,14 @@ describe('GeometryService — repair() (§4.2.1)', () => {
     const second = await service.repair(first.geom);
     expect(second.geom).not.toBeNull();
 
-    const [row] = await db.execute(sql`
+    const _eqRows = await db.execute(sql`
       SELECT ST_Equals(
         ST_GeomFromWKB(decode(${first.geom}, 'hex')),
         ST_GeomFromWKB(decode(${second.geom!}, 'hex'))
       ) AS equal
-    `);
-    expect(row['equal'], 'repair(repair(g)) must equal repair(g) geometrically').toBe(true);
+    `) as unknown[];
+    const eqRow = _eqRows[0] as Record<string, unknown>;
+    expect(eqRow['equal'], 'repair(repair(g)) must equal repair(g) geometrically').toBe(true);
   });
 });
 

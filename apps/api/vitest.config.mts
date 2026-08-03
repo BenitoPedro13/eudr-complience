@@ -12,6 +12,8 @@ export default mergeConfig(baseConfig, {
   test: {
     root: "./",
     include: ["src/**/*.spec.ts"],
+    hookTimeout: 120_000,  // testcontainers can take up to 60 s on cold Docker pull
+    testTimeout: 30_000,
   },
   plugins: [
     swc.vite({
