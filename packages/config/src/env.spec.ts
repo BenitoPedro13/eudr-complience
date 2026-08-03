@@ -6,31 +6,34 @@ import { parseEnv } from "./env.js";
 // prevent, so "invalid input produces a readable error" is the actual
 // requirement under test — not merely "valid input parses".
 describe("parseEnv", () => {
-  it("applies defaults when optional variables are absent", () => {
-    const env = parseEnv({});
-
-    expect(env.NODE_ENV).toBe("development");
-    expect(env.PORT).toBe(3000);
-    expect(env.LOG_LEVEL).toBe("info");
-    expect(env.DATABASE_URL).toBeUndefined();
+  it("rejects an empty environment — DATABASE_URL is required", () => {
+    // DATABASE_URL became required when packages/db landed (packages/core DbModule
+    // opens a connection pool at boot). Parsing {} must throw naming DATABASE_URL.
+    expect(() => parseEnv({})).toThrowError(/DATABASE_URL/);
   });
 
-  it("coerces PORT from its string form, as the environment always supplies it", () => {
-    const env = parseEnv({ PORT: "8080" });
-
-    // process.env values are always strings; an uncoerced schema would make
-    // every port comparison downstream a subtle string/number bug.
-    expect(env.PORT).toBe(8080);
-  });
-
-  it("accepts a valid DATABASE_URL", () => {
+  it("applies other defaults when only DATABASE_URL is supplied", () => {
     const env = parseEnv({
       DATABASE_URL: "postgresql://lastro:lastro@localhost:5432/lastro",
     });
 
+    expect(env.NODE_ENV).toBe("development");
+    expect(env.PORT).toBe(3000);
+    expect(env.LOG_LEVEL).toBe("info");
     expect(env.DATABASE_URL).toBe(
       "postgresql://lastro:lastro@localhost:5432/lastro",
     );
+  });
+
+  it("coerces PORT from its string form, as the environment always supplies it", () => {
+    const env = parseEnv({
+      PORT: "8080",
+      DATABASE_URL: "postgresql://lastro:lastro@localhost:5432/lastro",
+    });
+
+    // process.env values are always strings; an uncoerced schema would make
+    // every port comparison downstream a subtle string/number bug.
+    expect(env.PORT).toBe(8080);
   });
 
   it("rejects a malformed DATABASE_URL, naming the variable", () => {
@@ -40,11 +43,21 @@ describe("parseEnv", () => {
   });
 
   it("rejects an out-of-range PORT, naming the variable", () => {
-    expect(() => parseEnv({ PORT: "70000" })).toThrowError(/PORT/);
+    expect(() =>
+      parseEnv({
+        PORT: "70000",
+        DATABASE_URL: "postgresql://lastro:lastro@localhost:5432/lastro",
+      }),
+    ).toThrowError(/PORT/);
   });
 
   it("rejects an unknown NODE_ENV, naming the variable", () => {
-    expect(() => parseEnv({ NODE_ENV: "staging" })).toThrowError(/NODE_ENV/);
+    expect(() =>
+      parseEnv({
+        NODE_ENV: "staging",
+        DATABASE_URL: "postgresql://lastro:lastro@localhost:5432/lastro",
+      }),
+    ).toThrowError(/NODE_ENV/);
   });
 
   it("reports every offending variable at once, not just the first", () => {

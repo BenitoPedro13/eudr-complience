@@ -39,14 +39,15 @@ export const envSchema = z.object({
     .default("info"),
 
   /**
-   * PostgreSQL + PostGIS connection string.
+   * PostgreSQL 16 + PostGIS 3.4 connection string.
    *
-   * Optional until `packages/db` exists and something actually opens a
-   * connection. It is declared now so `.env.example`, docker-compose and Turbo's
-   * task `env` agree from the start; make it required in the same commit that
-   * introduces the first real DB client, so a missing URL fails at boot.
+   * Required — `packages/db` is real and `packages/core` injects the Drizzle
+   * client via `DbModule`. A missing URL fails at boot, before any connection
+   * pool is opened or any port is bound.
+   *
+   * Matches the `docker-compose.yml` default: `postgresql://lastro:lastro@localhost:5432/lastro`.
    */
-  DATABASE_URL: z.string().url().optional(),
+  DATABASE_URL: z.string().url(),
 });
 
 /** The single source of truth for the shape of this system's configuration. */
