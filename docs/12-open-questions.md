@@ -8,15 +8,17 @@ When a question is answered, it either closes into a register entry, updates a s
 
 ## 12.1 Regulatory questions
 
-**Q1. Is there any pending simplification or de minimis amendment to the 4 ha geolocation rule?**
+**Q1. ~~Is there any pending simplification or de minimis amendment to the 4 ha geolocation rule?~~ CLOSED 2026-08-03.**
 
-Art. 2(28) of the consolidated text is clear (V-01 resolved), but the Commission's 2025 Agricultural Simplification Package included several proposed relaxations to commodity regulation compliance. Confirm whether any proposed amendment to Art. 9(1)(d) passed into force after 26 December 2024. The question is specific: does any in-force instrument post-2024/3234 alter the polygon requirement for plots above 4 ha?
+The answer is no. The Commission's May 2026 simplification review (COM(2026)191) and the accompanying delegated act (adopted 13 July 2026, EC press release IP/26/941) do not alter the 4 ha polygon threshold. The review was delivered as required by Art. 34(1a) of the amended Regulation. The key structural finding: all four instruments in the simplification package (report, guidance, delegated act on product scope, implementing act on the IS) sit *below* Regulation (EU) 2023/1115 in the legal hierarchy — the Regulation itself was not reopened. The 4 ha rule in Art. 2(28) is unchanged.
 
-Source to check: EUR-Lex legislative tracker for 2023/1115, and the Commission's deforestation FAQ, which was returning empty content during initial research.
+The guidance document (May 2026, now adopted in all EU languages) does add clarification on *geolocation modalities* — point versus polygon, plot size thresholds, and accuracy expectations — which is useful for the mobile application specification (§6). That guidance is non-binding on the threshold itself but operationally important for UX. Consider noting in §6 and §7 that accuracy expectations are now documented in official guidance.
+
+This question is closed. V-01 in the deferred register remains correct.
 
 **Q2. What is the exact enforcement posture of the first EU member states to announce compliance checks?**
 
-Art. 14–24 establish the competent authority framework and inspection/penalty regime. The question is practical: which member states have announced enforcement programmes, at what scale, and with what timelines? Germany and France were the most active in pre-application policy discussions. A cooperative's EU buyer in Hamburg faces a different practical risk profile than one in Lisbon. The answer affects how urgently a *late-adopter* cooperative needs to move.
+*Updated context:* EUDR applies from 30 December 2026 (large/medium operators, Regulation EU 2025/2650) — 5 months away. Member states are still setting up competent authority frameworks. The July 2026 simplification package (IP/26/941) introduced a mandatory contingency plan for Information System unavailability, suggesting enforcement will not begin on zero-notice. The question remains open but is now more specific: which member states have named their competent authorities under Art. 14, and what is the publicly announced enforcement approach (risk-based inspections vs. blanket checks)? Germany and France remain the most active in pre-application policy discussions. A cooperative's EU buyer in Hamburg faces a different practical risk profile than one in Lisbon, and the answer shapes how Lastro should frame urgency to different segments.
 
 **Q3. Does an EU subsidiary of a Brazilian exporter that acts as importer of record trigger operator obligations back to the parent?**
 

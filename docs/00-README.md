@@ -16,13 +16,15 @@ Working title: **Lastro** (placeholder — "lastro" = backing/collateral/ballast
 | 8. QA and validation strategy | `08-qa-and-validation-strategy.md` | Draft — fixture tiers, test pyramid, accuracy benchmarks, regression policy, CI gates |
 | 9. Security, audit and reproducibility | `09-security-audit-reproducibility.md` | Draft — threat model, auth/role model, LGPD obligations, audit log, manifest hash schema (AC-5.10), supply-chain hardening |
 | 10. Delivery plan | `10-delivery-plan.md` | Draft — Phase 0 (in progress), Phase 1–3 plan; ordering constraints; risk register |
-| 11. Go to market | `11-go-to-market.md` | Draft — updated for post-deadline enforcement context; customer segmentation; pricing model; GTM sequence |
+| 11. Go to market | `11-go-to-market.md` | Draft — deadline corrected to Dec 2026 (5 months away); customer segmentation; pricing model; GTM sequence |
 | 12. Open questions | `12-open-questions.md` | Draft — 14 open questions with named next actions |
 | **90. Deferred register** | `90-deferred-register.md` | **Living — update on every deferral** |
 
 Sections 1–3 fix the entity model and service boundaries that everything downstream inherits.
 
-**All 12 spec sections are now drafted.** Sections 6–12 were completed 2026-08-03 following a verification sprint that resolved V-01 (4 ha threshold confirmed from EUR-Lex consolidated text), V-02 (both application deadlines have already passed — large/medium 30 Dec 2025, micro/small 30 Jun 2026; EUDR is in force now), V-23 (CNUC licence substantially resolved as CC-BY on the MMA data host), and V-19 (CONAB Plataforma Parque Cafeeiro and CECAFÉ Brazilian Coffee Platform confirmed as live free platforms, but neither solves CAR polygon reconciliation — the product wedge holds). V-28 (PRODES/DETER ShareAlike scope) remains the single most valuable unresolved item; it requires a Brazilian IP-law consult, not more desk research.
+**All 12 spec sections are now drafted.** Sections 6–12 were completed 2026-08-03 following a verification sprint that resolved V-01 (4 ha threshold confirmed from EUR-Lex consolidated text — also confirmed unchanged by the May/July 2026 simplification package), V-02 (see below for correction), V-23 (CNUC licence confirmed CC-BY at dataset level via CKAN API), and V-19 (CONAB Plataforma Parque Cafeeiro and CECAFÉ Brazilian Coffee Platform confirmed as live free platforms, but neither solves CAR polygon reconciliation — the product wedge holds). V-28 (PRODES/DETER ShareAlike scope) remains the single most valuable unresolved item; it requires a Brazilian IP-law consult, not more desk research.
+
+**V-02 correction (2026-08-03):** An earlier version of this README stated that both EUDR application deadlines had already passed (Dec 2025 / Jun 2026). This was wrong. The correct dates under Regulation (EU) 2025/2650 (OJ 23 December 2025) are **30 December 2026** for large/medium operators and **30 June 2027** for micro/small operators. The deadline is 5 months away, not in the past. The GTM framing is urgency-imminent, not retrospective. All affected sections (§10, §11, deferred register) have been corrected.
 
 **Code scaffolding has started** (`docs/tasks/TASK-week1-scaffold.md`): the pnpm/Turborepo
 monorepo skeleton exists, and all three week-1 spikes named in §4.6 and the deferred register

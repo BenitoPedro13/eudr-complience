@@ -1,6 +1,6 @@
 # 11. Go to market
 
-**Context update (V-02 resolved):** Both EUDR application deadlines have passed. Large/medium operators have been obligated since 30 December 2025; micro/small since 30 June 2026. Enforcement is underway. The GTM framing is no longer "get ready before the deadline" — it is "the deadline passed, are you compliant now?"
+**Context update (V-02 corrected 2026-08-03):** The EUDR application deadline for large/medium operators is **30 December 2026** and for micro/small operators is **30 June 2027**. Both dates are in the future as of this writing. An earlier version of this document incorrectly stated that deadlines had already passed; that was based on the 2024/3234 amendment only and missed the second one-year delay introduced by Regulation (EU) 2025/2650 (OJ 23 December 2025). The GTM framing is "the deadline is 5 months away — cooperatives that are not in production by December 2026 will miss it." Urgency is imminent, not retrospective.
 
 ---
 
@@ -8,13 +8,13 @@
 
 ### 11.0.1 What has changed since the original brief
 
-The brief was written before the application dates passed. Three things are now true that were not true then:
+The brief was written with uncertain deadline assumptions. Three things are now confirmed:
 
-1. **Legal obligation is live, not imminent.** EU importers of Brazilian coffee and cocoa who have not completed due diligence are operating out of compliance today. Their risk is real fines (up to 4% of EU annual turnover per Art. 25), not a future liability.
+1. **Legal obligation is 5 months away, not yet live.** The EUDR compliance deadline for large/medium operators is 30 December 2026 (Regulation EU 2025/2650). EU importers of Brazilian coffee and cocoa who are not ready by then will be operating out of compliance. The risk of fines (up to 4% of EU annual turnover per Art. 25) is imminent. The July 2026 simplification package (EC press release IP/26/941) confirms the December 2026 date is fixed with no further delay signals from the Commission.
 
-2. **Government tooling exists for coffee.** CONAB's Plataforma Parque Cafeeiro (launched Feb 2026, free, government-backed) and the CECAFÉ Brazilian Coffee Platform (98% of EU coffee exports, 52 members) are live. This changes the competitive landscape for coffee cooperatives with a single large exporter-buyer: some of them already have a free path. The wedge is cooperatives that sell to multiple buyers or need CAR polygon reconciliation — which neither CONAB nor CECAFÉ's platform solves.
+2. **Government tooling exists for coffee — but does not solve the CAR reconciliation problem.** CONAB's Plataforma Parque Cafeeiro (launched Feb 2026, free, government-backed) and the CECAFÉ Brazilian Coffee Platform (98% of EU coffee exports, 52 members) are live. Cooperatives with a single large exporter-buyer may have a free path for basic traceability. The wedge is cooperatives that sell to multiple buyers or need CAR polygon reconciliation — which neither CONAB nor CECAFÉ solve.
 
-3. **The enforcement window creates urgency for late adopters.** Cooperatives that missed the deadline and have EU buyers threatening to cancel contracts are the highest-urgency customer today.
+3. **The imminent deadline creates urgency for any cooperative not yet producing dossiers.** The highest-urgency customer is one that knows December 2026 is real, has an EU buyer demanding compliance documentation, and has no current system.
 
 ### 11.0.2 Brazil is standard risk (V-18 near-resolved)
 

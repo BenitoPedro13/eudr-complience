@@ -1,6 +1,6 @@
 # 10. Delivery plan
 
-**Context:** Both EUDR application deadlines have passed (V-02 resolved). Large/medium operators: 30 December 2025. Micro/small: 30 June 2026. Today is 2026-08-03. The market has live legal obligations and enforcement has begun. This changes the delivery framing: the question is no longer "will we be ready before the deadline?" — it is "how quickly can we get a first cooperative in production?"
+**Context (V-02 corrected 2026-08-03):** The EUDR application deadline for large/medium operators is **30 December 2026** — 5 months away. Micro/small operators have until 30 June 2027. This is the correct date under Regulation (EU) 2025/2650 (adopted 18 December 2025, OJ published 23 December 2025), which added a second one-year delay on top of the 2024/3234 extension. An earlier version of this document incorrectly stated that deadlines had already passed (that note reflected only 2024/3234). The market is approaching a live legal obligation with a hard cutoff; the delivery question is "can we get a first cooperative in production before December 2026?"
 
 ---
 
