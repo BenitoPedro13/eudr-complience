@@ -10,6 +10,23 @@ dist/
 # Turborepo
 .turbo/
 
+# Test and coverage output
+coverage/
+.nyc_output/
+*.lcov
+
+# Tool and framework caches
+.cache/
+.vite/
+.next/
+.pnpm-store/
+.eslintcache
+
+# Temporary output
+out/
+tmp/
+temp/
+
 # Logs
 *.log
 npm-debug.log*
