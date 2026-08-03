@@ -11,10 +11,157 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # install: false + an explicit install below. The action runs `pnpm
+      # install` automatically when a package.json is present, and it does not
+      # document whether it passes --frozen-lockfile. Rather than run two
+      # installs and depend on the undocumented flags of the one that counts,
+      # this does exactly one install with known flags.
       - uses: pnpm/setup@v1
         with:
           runtime: node@24
+          install: false
+          cache: true
 
       - run: pnpm install --frozen-lockfile
 
       - run: pnpm turbo run build test lint
+
+  # Standing guard for D-06 — "the classic week-6 surprise", ordering rule #2 in
+  # the deferred register. The worker image builds tippecanoe from source
+  # (not in Debian bookworm main, see V-14) and pins gdal-bin and every base
+  # image by digest. All of that can break silently and would otherwise only be
+  # discovered at deploy time.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build apps/api image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/Dockerfile.api
+          push: false
+          load: true
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+          tags: lastro-api:ci
+
+      - name: Build apps/worker image (GDAL + tippecanoe from source)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/Dockerfile.worker
+          push: false
+          load: true
+          cache-from: type=gha,scope=worker
+          cache-to: type=gha,mode=max,scope=worker
+          tags: lastro-worker:ci
+
+      # D-06's own standard of proof: the real compiled app inside the real
+      # built image, not an `apt-get` probe.
+      # Doubles as the worker's boot smoke test: if the runtime image is
+      # missing production dependencies, this dies with MODULE_NOT_FOUND
+      # before printing a single version line.
+      - name: Verify the worker boots and its toolchain resolves in the image
+        run: |
+          output=$(docker run --rm lastro-worker:ci)
+          echo "$output"
+          echo "$output" | grep -q 'ogr2ogr: GDAL' || { echo "::error::ogr2ogr did not report a GDAL version"; exit 1; }
+          echo "$output" | grep -q 'tippecanoe: tippecanoe' || { echo "::error::tippecanoe did not report a version"; exit 1; }
+
+      # The api image must actually START, not merely build. A `pnpm prune
+      # --prod` in the workspace root produced an image that built cleanly and
+      # then died with "Cannot find module '@nestjs/core'", because pruning
+      # empties the per-package node_modules. Caught by hand once; caught by CI
+      # from now on.
+      - name: Smoke-test the api image (must boot and serve /health)
+        run: |
+          docker run -d --name api-smoke -p 3000:3000 lastro-api:ci
+          for _ in $(seq 1 30); do
+            if curl -sf http://localhost:3000/health; then ok=1; break; fi
+            sleep 2
+          done
+          if [ "${ok:-0}" != "1" ]; then
+            echo "::error::api image did not serve /health"
+            docker logs api-smoke
+            exit 1
+          fi
+          docker rm -f api-smoke
+
+      - name: Verify neither image runs as root
+        run: |
+          for image in lastro-worker:ci lastro-api:ci; do
+            user=$(docker run --rm --entrypoint sh "$image" -c 'id -un')
+            echo "$image runtime user: $user"
+            [ "$user" != "root" ] || { echo "::error::$image runs as root"; exit 1; }
+          done
+
+  # §3.10 makes tests against real PostGIS a build constraint, and mocking the
+  # database is banned in packages/core and packages/db. The service container
+  # is pinned to the same digest as infra/docker-compose.yml so CI and local
+  # development cannot diverge on PROJ/GEOS versions (see V-08, V-09, V-22).
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgis:
+        image: postgis/postgis@sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5
+        env:
+          POSTGRES_USER: lastro
+          POSTGRES_PASSWORD: lastro
+          POSTGRES_DB: lastro
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lastro -d lastro"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://lastro:lastro@localhost:5432/lastro
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/setup@v1
+        with:
+          runtime: node@24
+          install: false
+          cache: true
+
+      - run: pnpm install --frozen-lockfile
+
+      # Records the exact PostGIS/GEOS/PROJ this run tested against. V-08
+      # (is EPSG:4674 -> EPSG:4326 a real shift or a null transform), V-09
+      # (is ESRI:102033 in spatial_ref_sys) and V-22 (ST_MakeValid
+      # 'method=structure') are all questions about these versions.
+      - name: Record PostGIS toolchain versions
+        run: |
+          docker run --rm --network host postgis/postgis@sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5 \
+            psql "$DATABASE_URL" -c 'SELECT PostGIS_Full_Version();'
+
+      - run: pnpm turbo run test
+
+  # AC-5.10 — "replaying an archived analysis run from its pinned dataset
+  # versions reproduces an identical manifest hash". §3.10: "This is the 2029
+  # audit, tested in CI today."
+  #
+  # This job FAILS DELIBERATELY until the replay test exists. A step that
+  # silently passes while testing nothing is the false-green this project is
+  # built to prevent, and a green tick against an untested invariant is exactly
+  # the "plausible wrong answer" failure mode. Continue-on-error keeps it
+  # visible without blocking merges before the analysis-run code exists.
+  ac-5-10-replay:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+      - name: Pinned-input replay reproduces an identical manifest hash
+        run: |
+          echo "::warning::AC-5.10 replay test not yet implemented."
+          echo "Blocked on: packages/db, the analysis_run schema, and the"
+          echo "manifest hash definition. The toolchain-version capture this"
+          echo "depends on exists (ToolchainVersionService); the manifest it"
+          echo "feeds does not. Tracked as D-31."
+          exit 1

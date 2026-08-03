@@ -1,0 +1,36 @@
+# Renewal mechanism for the digest pins in infra/Dockerfile.{api,worker} and
+# infra/docker-compose.yml.
+#
+# Those pins exist for AC-5.10 (a replayed analysis run must reproduce an
+# identical manifest hash, which requires the geometry toolchain to be
+# reconstructible). Pinning without renewal trades a reproducibility bug for a
+# security one: pinned images stop receiving patches. This file is the
+# mitigation that makes D-29 an accepted risk rather than an unmanaged one.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    # TypeScript is held at ^6.x by D-26 (TS 7.0 shipped without the
+    # programmatic API that typescript-eslint requires; ETA ~Oct 2026) and zod
+    # at ^3.x by D-27 (@ts-rest/core@3.52.1's stable peer range). Re-check the
+    # *consuming* tool's supported range before removing either ignore.
+    ignore:
+      - dependency-name: typescript
+        versions: ['>=7.0.0']
+      - dependency-name: zod
+        versions: ['>=4.0.0']
+
+  - package-ecosystem: docker
+    directories:
+      - /infra
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

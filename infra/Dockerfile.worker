@@ -44,6 +44,14 @@ COPY --from=pruner /app/out/json/ .
 RUN pnpm install --frozen-lockfile
 COPY --from=pruner /app/out/full/ .
 RUN pnpm exec turbo run build --filter=@lastro/worker
+# Reinstall with --prod so devDependencies (@nestjs/cli, typescript, eslint,
+# vitest, @swc/core...) never reach the runtime image.
+#
+# NOT `pnpm prune --prod`: in a pnpm workspace that empties the per-package
+# node_modules directories, producing an image that builds fine and then dies
+# at startup with "Cannot find module '@nestjs/core'". Verified the hard way —
+# a plain reinstall is the option that actually works.
+RUN CI=true pnpm install --frozen-lockfile --prod
 
 # ---- runtime ----
 # node:24-bookworm-slim
@@ -57,5 +65,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=tippecanoe-builder /usr/local/bin/tippecanoe /usr/local/bin/tippecanoe
 COPY --from=tippecanoe-builder /usr/local/bin/tippecanoe-* /usr/local/bin/
 WORKDIR /app
-COPY --from=builder /app .
+# `node` is an unprivileged user the base image already provides. This process
+# shells out to GDAL and tippecanoe on untrusted geodata; it has no business
+# being root.
+COPY --from=builder --chown=node:node /app .
+USER node
+# No HEALTHCHECK: the worker has no HTTP surface, and a fake one that always
+# passes is worse than none.
 CMD ["node", "apps/worker/dist/main.js"]

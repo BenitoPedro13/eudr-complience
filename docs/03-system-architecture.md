@@ -421,14 +421,18 @@ Minimum viable, because a compliance system that fails silently is worse than on
 │   │                              # Runs in Node, browser, and React Native. See 3.2.
 │   ├── contracts/                 # ts-rest routers + Zod schemas. api ↔ web ↔ worker.
 │   ├── fixtures/                  # golden geospatial test data (§3.10, §8). Versioned, committed.
-│   └── config/                    # tsconfig bases, eslint, vitest base, env parsing (Zod)
+│   └── config/                    # tsconfig bases, vitest base, env parsing (Zod)
 ├── infra/
-│   ├── docker-compose.yml         # local: postgis + minio
-│   ├── Dockerfile.api             # plain node:24-slim
-│   └── Dockerfile.worker          # node:24 + gdal-bin + tippecanoe
+│   ├── docker-compose.yml         # local: postgis + minio (both digest-pinned)
+│   ├── Dockerfile.api             # plain node:24-slim, digest-pinned, non-root
+│   └── Dockerfile.worker          # node:24 + gdal-bin + tippecanoe, all pinned
+├── .env.example                   # every var the code reads (travels with it)
+├── eslint.config.mjs              # ONLY eslint-plugin-boundaries (rules above)
 ├── pnpm-workspace.yaml
-├── turbo.json
-└── .github/workflows/
+├── turbo.json                     # globalEnv/env declared — see caching note
+└── .github/
+    ├── dependabot.yml             # renews the digest pins (D-29)
+    └── workflows/
 ```
 
 **Dependency rules** (enforced in CI by `eslint-plugin-boundaries`):
@@ -445,7 +449,13 @@ packages/geo → nothing                                        # pure, portable
 
 Note the layering: Nest modules police boundaries *within* `packages/core`; eslint polices boundaries *between* packages. Neither alone is sufficient.
 
-**Toolchain:** `pnpm` workspaces + `turborepo` (caching, task graph) · `tsx` for dev · `tsup` for library builds, `nest build` (SWC) for apps · `biome` for format + most lint rules, with `eslint` retained solely for `eslint-plugin-boundaries` · TypeScript `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` · testing per 3.10.
+**Toolchain:** `pnpm` workspaces + `turborepo` (caching, task graph) · `tsx` for dev · `tsup` for library builds, `nest build` (SWC) for apps · **`eslint` + `prettier` per app for format and style, plus a root `eslint.config.mjs` whose only job is `eslint-plugin-boundaries`** · TypeScript `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` · testing per 3.10.
+
+> **Amended from "biome for format + most lint rules".** The week-1 scaffold shipped `nest new`'s eslint+prettier defaults, and migrating to biome was deliberately declined: eslint is required regardless as the only thing that can enforce the dependency rules above, and a formatter swap buys no correctness. See **D-30**. The boundary rules themselves are live in the root `eslint.config.mjs` and verified by a rejected-import probe, not merely configured.
+
+**Shared configuration** lives in `packages/config` and is actually consumed, not merely offered: `tsconfig.base.json` (strictness flags), `tsconfig.nest.json` (the NestJS-app fragment both apps extend), `vitest.base.ts` (merged into each app's config, which keeps only its own `unplugin-swc` plugin), and `src/env.ts` (the Zod env schema below).
+
+**Environment variables are parsed and validated by Zod at process start** (`packages/config/src/env.ts`), before `NestFactory`, so invalid configuration fails at boot rather than mid-analysis-run. Every variable the code reads is listed in `.env.example` and declared in `turbo.json`'s task `env` — a variable Turbo does not know about is invisible to its cache hash, which means a cached task can replay across a changed environment.
 
 Turborepo task graph matters more than usual here because of 3.10's "tests all the time" requirement: `turbo run test --filter=...[origin/main]` runs only the packages affected by a change, which is the difference between a 20-second and a 6-minute feedback loop.
 

@@ -19,6 +19,8 @@
     "test:cov": "vitest run --coverage"
   },
   "dependencies": {
+    "@fastify/helmet": "^13.1.0",
+    "@lastro/config": "workspace:*",
     "@lastro/contracts": "workspace:*",
     "@nestjs/common": "^11.1.28",
     "@nestjs/core": "^11.1.28",
@@ -31,7 +33,6 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
-    "@lastro/config": "workspace:*",
     "@eslint/js": "^9.18.0",
     "@nestjs/cli": "^11.0.24",
     "@nestjs/schematics": "^11.0.0",

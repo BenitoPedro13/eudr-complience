@@ -12,9 +12,7 @@
 
 ## 0. Project context — Lastro (EUDR Compliance Platform)
 
-**Specification-stage project. No code exists yet** — everything so far is spec writing in
-`docs/`. Working title: **Lastro** ("lastro" = backing/collateral/ballast — the evidence
-that backs a claim).
+**Specification-stage project with a hardened week-1 scaffold.** The spec still leads, but code now exists: a pnpm/Turborepo monorepo with `apps/api`, `apps/worker`, `packages/contracts`, `packages/config`, plus empty boundary-enforcing `packages/db` and `packages/core` shells. Working title: **Lastro** ("lastro" = backing/collateral/ballast — the evidence that backs a claim).
 
 A supplier-side evidence system for Brazilian cooperatives and exporters: ingests existing
 CAR polygons in bulk, reconciles them against production plots, overlays them against
@@ -39,7 +37,7 @@ are blocked behind it.
 
 ### Stack (decided — see `docs/03-system-architecture.md` §3.2)
 
-All-TypeScript pnpm + Turborepo monorepo, not yet scaffolded:
+All-TypeScript pnpm + Turborepo monorepo, scaffolded and hardened:
 
 | Layer | Choice |
 |---|---|
@@ -54,6 +52,8 @@ All-TypeScript pnpm + Turborepo monorepo, not yet scaffolded:
 | Tests | Vitest + testcontainers against **real PostGIS**, `fast-check`, golden fixtures |
 
 Do not reopen the Python or Go question without hitting a documented trigger in §3.7.
+
+**Post-scaffold hardening note (2026-08-03):** The week-1 scaffold now pins the geometry-producing toolchain: all Node/PostGIS/MinIO images are digest-pinned, `gdal-bin` is apt-version-pinned, and `apps/worker` captures `ogr2ogr`/`tippecanoe` versions as structured data. Turbo declares env inputs, `.env.example` travels with the Zod env schema, CI builds and smoke-tests both Docker images, and `eslint-plugin-boundaries` enforces the package layering before domain code lands. See `docs/tasks/TASK-reproducible-toolchain.md`, `TASK-config-consolidation.md`, `TASK-runtime-and-ci-hardening.md`, and D-29 through D-31.
 
 **Version numbers written anywhere in this file (Next.js, NestJS, Drizzle, etc.) are a snapshot
 at time of writing, not a pin.** Treat every one as potentially stale — see §2.0 before
@@ -317,7 +317,7 @@ bug this project is designed to guard against.
 
 | Phase | Rule | Output |
 |-------|------|--------|
-| **Stack** | pnpm + Turborepo monorepo (decided, not yet scaffolded) | `apps/api`, `apps/worker`, `packages/contracts`/`db`/`core`, committed `pnpm-lock.yaml` |
+| **Stack** | pnpm + Turborepo monorepo (scaffolded and hardened) | `apps/api`, `apps/worker`, `packages/contracts`/`config`/`db`/`core`, committed `pnpm-lock.yaml`; env parsed by Zod in `packages/config`; Docker images and PostGIS pinned for AC-5.10 |
 | **Before** | Write a task document first (once code exists); spec sections use `docs/0N-*.md` + the status table instead | `docs/tasks/TASK-<slug>.md` with: current scenario, planned changes (file by file), why, affected-files table |
 | **During** | Use CLIs / generators / SDKs, especially PostGIS/GDAL/tippecanoe for geospatial work — never hand-rolled geometry code | Canonical, reproducible output; `[VERIFY: ...]` inline for anything unconfirmed |
 | **After** | Update all affected documentation, including the deferred register | `CLAUDE.md`, `docs/0N-*.md` + `00-README.md` status table, `docs/90-deferred-register.md` (`C-xx`/`V-xx`/`D-xx`), `session-handoff` memory |

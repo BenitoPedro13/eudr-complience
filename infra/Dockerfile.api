@@ -26,12 +26,22 @@ COPY --from=pruner /app/out/json/ .
 RUN pnpm install --frozen-lockfile
 COPY --from=pruner /app/out/full/ .
 RUN pnpm exec turbo run build --filter=@lastro/api
+# Reinstall with --prod so devDependencies never reach the runtime image.
+# NOT `pnpm prune --prod` — see the note in infra/Dockerfile.worker: in a pnpm
+# workspace it empties the per-package node_modules and the image dies at
+# startup with "Cannot find module '@nestjs/core'".
+RUN CI=true pnpm install --frozen-lockfile --prod
 
 # ---- runtime ----
 # node:24-bookworm-slim
 FROM node@sha256:235600a8101ab264e117b1768e925532262668dc9b581ef1dd7d96ced463b8e7 AS runtime
 WORKDIR /app
-COPY --from=builder /app .
+COPY --from=builder --chown=node:node /app .
+USER node
 ENV PORT=3000
 EXPOSE 3000
+# Hits the real liveness route through the real HTTP stack. Node's built-in
+# fetch avoids adding curl to the image just to health-check it.
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "apps/api/dist/main.js"]

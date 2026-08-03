@@ -30,6 +30,16 @@ have working code and passing tests/builds, including real `docker build`/`docke
 verification for `apps/api` and `apps/worker`. See `docs/90-deferred-register.md` for the
 resolved entries and the new findings (D-26 through D-28) they surfaced.
 
+A **post-scaffold hardening pass** has since run (`docs/tasks/TASK-reproducible-toolchain.md`,
+`TASK-config-consolidation.md`, `TASK-runtime-and-ci-hardening.md`), fixing four things that
+would have silently undermined AC-5.10 or C-02 later: the geometry toolchain is now fully
+pinned and captured as data (D-29, D-31); Turbo's cache declares its environment inputs, so a
+cached task can no longer replay across a changed environment; configuration is Zod-validated
+at boot with `.env.example` alongside it; and CI now rebuilds both deploy images, runs a real
+PostGIS service, and carries a deliberately-failing AC-5.10 replay job so the invariant is
+visible rather than untested. `packages/db` and `packages/core` exist as empty shells purely so
+§3.9's dependency rules are enforceable before anything can violate them.
+
 `90-deferred-register.md` is the single place where anything postponed is written down: compliance obligations v0 does not meet (`C-xx`, hard deadlines), factual claims still unverified (`V-xx`), and technical debt taken deliberately (`D-xx`, triggers not deadlines). Nothing gets deferred silently. Three items must be resolved before much else is worth building — see "Ordering rules" at the foot of that file.
 
 ## Stack (decided)

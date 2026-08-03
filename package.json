@@ -8,11 +8,15 @@
   "scripts": {
     "build": "turbo run build",
     "test": "turbo run test",
-    "lint": "turbo run lint",
+    "lint": "turbo run lint && pnpm run lint:boundaries",
     "dev": "turbo run dev",
-    "test:affected": "turbo run test --filter=...[origin/main]"
+    "test:affected": "turbo run test --filter=...[origin/main]",
+    "lint:boundaries": "eslint apps packages"
   },
   "devDependencies": {
-    "turbo": "^2.10.8"
+    "eslint": "^9.39.5",
+    "eslint-plugin-boundaries": "^7.1.0",
+    "turbo": "^2.10.8",
+    "typescript-eslint": "^8.65.0"
   }
 }
