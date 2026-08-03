@@ -20,9 +20,16 @@ This question is closed. V-01 in the deferred register remains correct.
 
 *Updated context:* EUDR applies from 30 December 2026 (large/medium operators, Regulation EU 2025/2650) — 5 months away. Member states are still setting up competent authority frameworks. The July 2026 simplification package (IP/26/941) introduced a mandatory contingency plan for Information System unavailability, suggesting enforcement will not begin on zero-notice. The question remains open but is now more specific: which member states have named their competent authorities under Art. 14, and what is the publicly announced enforcement approach (risk-based inspections vs. blanket checks)? Germany and France remain the most active in pre-application policy discussions. A cooperative's EU buyer in Hamburg faces a different practical risk profile than one in Lisbon, and the answer shapes how Lastro should frame urgency to different segments.
 
-**Q3. Does an EU subsidiary of a Brazilian exporter that acts as importer of record trigger operator obligations back to the parent?**
+**Q3. ~~Does an EU subsidiary of a Brazilian exporter that acts as importer of record trigger operator obligations back to the parent?~~ SUBSTANTIALLY CLOSED 2026-08-03 (residual legal-opinion element remains).**
 
-V-03 is still open. This is a legal opinion question, not a document-retrieval question. Several large Brazilian exporters (Cooxupé-affiliated entities, exporters with Amsterdam/Hamburg offices) operate this way. If the EU subsidiary is the operator, the Brazilian parent's exposure is contractual only — but the practical due diligence burden flows to the same supply chain team. Confirm the interpretation for a client with an EU entity.
+Under Regulation (EU) 2025/2650, Art. 2(15) defines "operator" as *"any person who, in the course of a commercial activity, places relevant products on the EU market for the first time or exports them."* "Placing on the market for the first time" is the critical phrase: it means **the EU-established entity that clears customs and first makes the product available on the EU market is the operator** — not the Brazilian exporter. An EU subsidiary of a Brazilian parent that acts as importer of record is therefore the operator under EU law. The Brazilian parent is not an EU operator; its exposure is contractual (the supply agreement with its EU subsidiary will need representations and warranties about EUDR compliance of the upstream supply chain).
+
+Practical consequences for Lastro:
+1. The product should be positioned as the Brazilian cooperative's system of record that produces the evidence pack the EU subsidiary (the operator) needs in order to file its DDS.
+2. If a Brazilian exporter with an EU subsidiary contacts Lastro asking to "submit their DDS", they are confused about who the operator is. The sales conversation should clarify that their Hamburg or Amsterdam office files the DDS; Lastro produces the proof that the DDS references.
+3. The "first-operator" model (new Art. 4 under 2025/2650) means that *if* the EU subsidiary has already filed a DDS for a shipment, all further downstream buyers of that shipment are not required to file their own DDS — they just reference the first operator's statement.
+
+*Residual open element (V-03 still technically open):* Whether a Brazilian exporter who ships directly to an EU buyer without an EU subsidiary — where the EU buyer is the operator — creates an implicit obligation on the Brazilian exporter to provide EUDR-compliant data, and what happens contractually if the Brazilian exporter refuses. This is a contract/commercial law question, not a regulatory interpretation question. It does not change the product design but affects the sales framing for Brazilian exporters who do not have EU subsidiaries.
 
 ---
 
@@ -34,15 +41,30 @@ V-28 in the register. Restated here because it is the single highest-value unres
 
 **Q5. What is the INPE BiomasBR licence for raw PRODES data downloaded from TerraBrasilis?**
 
-The TerraBrasilis FAQ previously confirmed CC-BY-SA 4.0 site-wide. The BiomasBR portal (data.inpe.br/biomasbr/) rebranded the programme in 2026 and may have updated the licence terms. Check the BiomasBR portal's own licence/terms page (not just the TerraBrasilis FAQ) to confirm whether the rebranding changed the licence or only the branding. If BiomasBR now publishes under a permissive licence (CC-BY or government open-data decree), V-28 may close without the legal consult.
+*Partially answered 2026-08-03:* BiomasBR is a rebrand/consolidation of INPE's monitoring programmes under a new portal (`data.inpe.br/biomasbr/`), but the data continues to be distributed through TerraBrasilis (`terrabrasilis.dpi.inpe.br`). The BiomasBR portal page itself does not display a licence notice. TerraBrasilis's home page and download sections (fetched 2026-08-03) do not expose a machine-readable licence. The prior assertion of CC-BY-SA 4.0 site-wide came from a TerraBrasilis FAQ — that FAQ page returned a 404 at the previously known URL. **Status: prior CC-BY-SA 4.0 assertion is not contradicted but is also not freshly confirmed.** The rebrand appears to be organisational, not a licence change. Until a primary-source licence confirmation for the 2026 BiomasBR portal is found, PRODES remains treated as CC-BY-SA 4.0 in §5 and the data source register. The V-28 legal consult question (ShareAlike scope) remains the right next action regardless — the licence has not been changed to permissive.
 
-**Q6. Does CONAB's Plataforma Parque Cafeeiro cover cocoa, or only coffee?**
+**Q6. ~~Does CONAB's Plataforma Parque Cafeeiro cover cocoa, or only coffee?~~ CLOSED 2026-08-03.**
 
-The platform was designed and announced for coffee. Brazil's cocoa production (primarily in Bahia) has different cooperative structures and a different traceability landscape. Confirm whether CONAB or any federal agency is planning a cocoa-equivalent before designing the cocoa-specific ingest path.
+Coffee only. The platform is named "Parque Cafeeiro" (literally "coffee park"), its URL is `sistemas.conab.gov.br/conab_parque_cafe/`, and all launch coverage (February–March 2026, CONAB + UFMG partnership) confirms it covers exclusively coffee. There is no announced cocoa-equivalent from CONAB or any other federal agency as of this writing. Brazil's cocoa production (primarily Bahia, secondary Pará) does not have a comparable government traceability platform for EUDR purposes. The cocoa ingest path in §4 has no free government competitor.
 
-**Q7. What format does the IBAMA "Fiscalização — termo de embargo" dataset actually deliver for automated ingestion?**
+**Q7. ~~What format does the IBAMA "Fiscalização — termo de embargo" dataset actually deliver for automated ingestion?~~ SUBSTANTIALLY CLOSED 2026-08-03.**
 
-V-24 notes two overlapping IBAMA datasets with different licences and freshness. The priority dataset ("Fiscalização — termo de embargo", claiming daily updates, ODbL and richer schema) was not directly accessed during research. Confirm: does it expose a WFS or REST API, or only manual download? What is the actual update cadence as observed (not claimed)? Does it include judicial-decision status (lifted embargos)?
+Two distinct IBAMA datasets confirmed via CKAN API (2026-08-03):
+
+**Dataset A — "Fiscalização - termo de embargo"** (CKAN id: `4b292c2e-56bb-4639-9ea2-a9b02fea9558`):
+- Formats: CSV, XML, JSON (bulk zip download per resource type), no WFS/REST query API
+- Licence: `other-open` (`isopen: true`) — open, but licence is "Other (Open)", not a named Creative Commons or ODbL licence. Usable commercially without ShareAlike risk.
+- Frequency: **daily** (per metadata; caveat: the "Last Updated" field refers to metadata, not data — actual cadence unconfirmed empirically)
+- Schema includes `GEOM_AREA_EMBARGADA` (polygon as WKT), `SIT_DESEMBARGO`, `TIPO_DESEMBARGO` (Administrativo / Judicial / Cadastro de PRA), `DAT_DESEMBARGO` — **judicial-decision/lifting status is included**
+- 24 resources covering main records, items, coordinates, attachments, judicial decisions, legal classification, history
+
+**Dataset B — "Termos de Embargo"** (CKAN id: `5fb52c6b-5fdd-47d3-bca1-36d34f7d7015`):
+- Format: Shapefile (SHP-ZIP only), served from `pamgia.ibama.gov.br/geoservicos/`
+- Licence: **ODbL** — open but ShareAlike for databases (derived database must also be ODbL)
+- Metadata last updated: 2024-03-28 — **stale; may not be maintained**
+- 1 resource only; no judicial-decision status fields visible
+
+**Recommendation for V-24:** Use Dataset A for the ingest pipeline. It has the richer schema (including judicial-decision lifting status which Dataset B lacks), an open but non-ShareAlike licence, daily claimed cadence, and CSV/JSON bulk download directly from `dadosabertos.ibama.gov.br`. No WFS or REST API exists for either dataset — the ingestion approach is scheduled bulk download. Dataset B (ODbL Shapefile) should not be used: ODbL ShareAlike applies to the database as a whole, which would require the embargo layer in Lastro's database to be ODbL — commercially incompatible. Update V-24 in the deferred register accordingly.
 
 ---
 
@@ -82,4 +104,4 @@ V-08. The question is: is the transform a null transform (SIRGAS 2000 and WGS84 
 
 ---
 
-*Total open questions: 14. Each has a named next action (a call, a query, a document to read). None are blocking unless their answer could change a design decision already made.*
+*Total open questions: 14 originally. Q1 closed; Q3 substantially closed; Q6 closed; Q7 substantially closed. Remaining open: Q2, Q4, Q5 (partially), Q8–Q14 (10 items). Of those 10, Q8–Q11 require discovery calls; Q12–Q14 require code or data access; Q4–Q5 require legal consult or licence confirmation.*
