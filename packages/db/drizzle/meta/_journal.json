@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1785782910171,
+      "tag": "0000_thin_ultimates",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1785783000000,
+      "tag": "0001_postgis_spatial",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1785783157323,
+      "tag": "0002_perfect_richard_fisk",
+      "breakpoints": true
+    }
+  ]
+}

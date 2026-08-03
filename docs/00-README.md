@@ -10,7 +10,7 @@ Working title: **Lastro** (placeholder — "lastro" = backing/collateral/ballast
 | 2. Domain model and data dictionary | `02-domain-model-and-data-dictionary.md` | Draft |
 | 3. System architecture | `03-system-architecture.md` | Draft — rev 3 (TypeScript / NestJS) |
 | 4. Per-stage technical specification | `04-per-stage-technical-specification.md` | Draft — includes §4.0 fixture tiers |
-| 5. Data source register | `05-data-source-register.md` | Draft — 4 sources cleared (`mapbiomas_brasil`/`alerta`, `hansen_gfc`, `icmbio_cnuc`); V-23 **fully closed** 2026-08-03 (CNUC CC-BY confirmed at dataset level via CKAN API, package id `44b6dc8a`); V-28 (PRODES/DETER ShareAlike scope) is the remaining top open item — needs legal consult |
+| 5. Data source register | `05-data-source-register.md` | Draft — 4 sources cleared (`mapbiomas_brasil`/`alerta`, `hansen_gfc`, `icmbio_cnuc`); V-23 **fully closed** 2026-08-03 (CNUC CC-BY confirmed at dataset level via CKAN API, package id `44b6dc8a`); V-24 **fully closed** 2026-08-03 (IBAMA Dataset A confirmed: `other-open`, no ShareAlike, daily cadence, schema includes judicial-decision lifting status); V-28 (PRODES/DETER ShareAlike scope) is the remaining top open item — needs legal consult |
 | 6. Mobile application specification | `06-mobile-application-specification.md` | Draft — deferred to v1 (D-01); constraints and v1 requirements documented |
 | 7. UX and UI specification | `07-ux-ui-specification.md` | Draft — design constraints, verdict display rules, IA, reconciliation UI, copy guidelines |
 | 8. QA and validation strategy | `08-qa-and-validation-strategy.md` | Draft — fixture tiers, test pyramid, accuracy benchmarks, regression policy, CI gates |
@@ -41,8 +41,14 @@ pinned and captured as data (D-29, D-31); Turbo's cache declares its environment
 cached task can no longer replay across a changed environment; configuration is Zod-validated
 at boot with `.env.example` alongside it; and CI now rebuilds both deploy images, runs a real
 PostGIS service, and carries a deliberately-failing AC-5.10 replay job so the invariant is
-visible rather than untested. `packages/db` and `packages/core` exist as empty shells purely so
-§3.9's dependency rules are enforceable before anything can violate them.
+visible rather than untested.
+
+**`packages/db` is now complete (2026-08-03)**: Drizzle ORM schema for all 27 tables
+(app-tenant + ref), 3-migration stack (Drizzle-generated + 2 hand-written PostGIS DDL),
+testcontainers harness that boots real PostGIS 3.4.3 for tests, and confirmed empirical
+closures of V-08 (EPSG:4674→4326 is a null transform in PROJ 7.2.1) and V-09 (ESRI:102033
+inserted by migration 0001, area divergence vs geodesic < 0.01%). The D-31 GDAL-in-PostGIS
+clarification is also now documented: `PostGIS_Full_Version()` does not expose GDAL.
 
 `90-deferred-register.md` is the single place where anything postponed is written down: compliance obligations v0 does not meet (`C-xx`, hard deadlines), factual claims still unverified (`V-xx`), and technical debt taken deliberately (`D-xx`, triggers not deadlines). Nothing gets deferred silently. Three items must be resolved before much else is worth building — see "Ordering rules" at the foot of that file.
 
