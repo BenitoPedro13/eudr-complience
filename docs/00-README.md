@@ -22,6 +22,14 @@ Working title: **Lastro** (placeholder — "lastro" = backing/collateral/ballast
 
 Sections 1–3 fix the entity model and service boundaries that everything downstream inherits.
 
+**Code scaffolding has started** (`docs/tasks/TASK-week1-scaffold.md`): the pnpm/Turborepo
+monorepo skeleton exists, and all three week-1 spikes named in §4.6 and the deferred register
+are **proven, not just spiked** — D-06 (GDAL/tippecanoe in the worker's real deploy image),
+D-18 (Vitest + Nest decorator metadata), and D-19 (`ts-rest`/`@ts-rest/nest` + Nest 11) all
+have working code and passing tests/builds, including real `docker build`/`docker run`
+verification for `apps/api` and `apps/worker`. See `docs/90-deferred-register.md` for the
+resolved entries and the new findings (D-26 through D-28) they surfaced.
+
 `90-deferred-register.md` is the single place where anything postponed is written down: compliance obligations v0 does not meet (`C-xx`, hard deadlines), factual claims still unverified (`V-xx`), and technical debt taken deliberately (`D-xx`, triggers not deadlines). Nothing gets deferred silently. Three items must be resolved before much else is worth building — see "Ordering rules" at the foot of that file.
 
 ## Stack (decided)
@@ -33,7 +41,7 @@ All-TypeScript pnpm + Turborepo monorepo.
 | Backend | **NestJS** + Fastify, `apps/api` |
 | Workers | NestJS standalone context + `graphile-worker`, `apps/worker` |
 | Contract | `ts-rest` + Zod in `packages/contracts` — typed end to end, no codegen |
-| Frontend | Next.js 15 App Router, MapLibre GL + PMTiles |
+| Frontend | Next.js App Router (always latest stable — CLAUDE.md §2.0), shadcn/ui, MapLibre GL + PMTiles |
 | Data | PostgreSQL 16 + PostGIS 3.4, Drizzle in `packages/db` (single schema owner) |
 | Heavy lifting | PostGIS (C++) and GDAL/tippecanoe CLI — not application code |
 | Objects | Cloudflare R2 |

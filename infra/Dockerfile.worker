@@ -1,0 +1,45 @@
+# syntax=docker/dockerfile:1
+#
+# apps/worker is the one image in this repo that isn't plain Node — it carries
+# GDAL and tippecanoe. tippecanoe (felt/tippecanoe) is NOT in Debian bookworm
+# main (confirmed empirically: `apt-get install tippecanoe` ->
+# "E: Unable to locate package tippecanoe" — the [VERIFY] in
+# docs/03-system-architecture.md was correct), so it's built from source here,
+# pinned to a release tag, per the project's own build instructions
+# (https://github.com/felt/tippecanoe).
+
+FROM node:24-bookworm-slim AS tippecanoe-builder
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      gcc g++ make libsqlite3-dev zlib1g-dev git ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /tmp/tippecanoe
+RUN git clone --branch 2.79.0 --depth 1 https://github.com/felt/tippecanoe.git . \
+ && make -j"$(nproc)" \
+ && make install
+
+# ---- prune the monorepo down to apps/worker + its internal deps ----
+FROM node:24-bookworm-slim AS pruner
+WORKDIR /app
+RUN corepack enable
+COPY . .
+RUN npx turbo@2.10.8 prune @lastro/worker --docker
+
+# ---- install deps (cached layer) + build ----
+FROM node:24-bookworm-slim AS builder
+WORKDIR /app
+RUN corepack enable
+COPY --from=pruner /app/out/json/ .
+RUN pnpm install --frozen-lockfile
+COPY --from=pruner /app/out/full/ .
+RUN pnpm exec turbo run build --filter=@lastro/worker
+
+# ---- runtime ----
+FROM node:24-bookworm-slim AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      gdal-bin ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=tippecanoe-builder /usr/local/bin/tippecanoe /usr/local/bin/tippecanoe
+COPY --from=tippecanoe-builder /usr/local/bin/tippecanoe-* /usr/local/bin/
+WORKDIR /app
+COPY --from=builder /app .
+CMD ["node", "apps/worker/dist/main.js"]

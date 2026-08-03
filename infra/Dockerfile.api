@@ -1,0 +1,29 @@
+# syntax=docker/dockerfile:1
+#
+# apps/api does NOT need GDAL — keep it a plain Node image (small, fast cold
+# start). Any GDAL-dependent operation is asynchronous and belongs to the
+# worker (infra/Dockerfile.worker).
+
+# ---- prune the monorepo down to apps/api + its internal deps ----
+FROM node:24-bookworm-slim AS pruner
+WORKDIR /app
+RUN corepack enable
+COPY . .
+RUN npx turbo@2.10.8 prune @lastro/api --docker
+
+# ---- install deps (cached layer) + build ----
+FROM node:24-bookworm-slim AS builder
+WORKDIR /app
+RUN corepack enable
+COPY --from=pruner /app/out/json/ .
+RUN pnpm install --frozen-lockfile
+COPY --from=pruner /app/out/full/ .
+RUN pnpm exec turbo run build --filter=@lastro/api
+
+# ---- runtime ----
+FROM node:24-bookworm-slim AS runtime
+WORKDIR /app
+COPY --from=builder /app .
+ENV PORT=3000
+EXPOSE 3000
+CMD ["node", "apps/api/dist/main.js"]

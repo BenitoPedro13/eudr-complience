@@ -240,6 +240,8 @@ This is the highest-leverage infrastructure decision in the document. A PMTiles 
 
 Client: **MapLibre GL JS** with the `pmtiles` protocol. Rejected: Mapbox GL JS (licensing); Leaflet (your Flora project used React Leaflet, but raster-tile Leaflet cannot render millions of vector features interactively — a genuine upgrade, not a preference).
 
+**Component library: `shadcn/ui`.** Added into `apps/web` via its own CLI (never hand-authored — components are copied into the repo by the tool, not installed as an opaque dependency), which also means the exact commands and available components should be pulled from shadcn's own current docs at scaffold time rather than assumed from memory (CLAUDE.md §2.0).
+
 Satellite basemap: [VERIFY licence terms before choosing. Esri World Imagery has attribution and usage restrictions that may not permit this use; Mapbox and MapTiler satellite are paid per tile load and **offline caching is usually prohibited by their terms**. That makes "the field app caches basemaps" potentially contractually impossible with the obvious providers — a v1 blocker to resolve during v0. Register entry D-05.]
 
 ### PDF rendering — `@react-pdf/renderer`, not headless Chromium
@@ -392,7 +394,8 @@ Minimum viable, because a compliance system that fails silently is worse than on
 /
 ├── docs/                          # this specification + deferred register
 ├── apps/
-│   ├── web/                       # Next.js 15, App Router. Never opens a DB connection.
+│   ├── web/                       # Next.js App Router (latest stable — CLAUDE.md §2.0).
+│   │                              #   shadcn/ui components. Never opens a DB connection.
 │   │   ├── app/  components/
 │   │   ├── lib/api.ts             # @ts-rest/core client — typed from packages/contracts
 │   │   └── messages/              # pt-BR primary, en secondary
