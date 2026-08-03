@@ -5,7 +5,7 @@ import {
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
 import 'reflect-metadata';
-import { startPostGis, stopPostGis, getTestDb } from '@lastro/db';
+import { startPostGis, stopPostGis, getTestDb } from '@lastro/db/testing';
 import { DB, DbModule } from '@lastro/core';
 import { sql } from 'drizzle-orm';
 import {
