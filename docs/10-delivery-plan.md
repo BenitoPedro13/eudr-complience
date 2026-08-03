@@ -24,16 +24,17 @@ Work already done or underway:
 - [x] Toolchain pinned: GDAL 3.6.2, tippecanoe v2.79.0, digest-pinned base images
 - [x] Turbo cache, Zod env schema, shutdown hooks, health/ready endpoints
 - [x] `packages/db` and `packages/core` shells with boundary enforcement
+- [x] `packages/geo`: versioned verdict rules + decimal mass-balance allocator (AC-4.5–AC-4.7 plus AC-4.8/AC-4.9 validation primitives)
 - [x] CI: build, test, lint, Docker build+smoke, PostGIS integration, AC-5.10 placeholder
 - [x] Spec sections 1–9, deferred register, CLAUDE.md
 
 Remaining Phase 0 items:
 
 - [ ] **Auth spike** (D-10): evaluate Clerk/WorkOS/Stack Auth on LGPD residency; decision recorded in deferred register; implement chosen solution
-- [ ] **`packages/db` schema v1**: Drizzle migrations for `organisation`, `producer`, `car_record`, `plot_geometry`, `data_source`, `dataset_version`, `analysis_run`, `audit_log`, `dossier`
+- [x] **`packages/db` schema v1**: all 27 app/ref tables, PostGIS migrations, and real testcontainers harness
 - [ ] **LGPD documentation** (C-02): ROPA, lawful-basis memo, cooperative member agreement clause. Not a software task — assign to counsel or draft and get reviewed.
 - [ ] **Discovery calls**: five cooperatives, three questions each (§6.3). Schedule before Phase 1 begins.
-- [ ] **V-23 dataset-level check**: confirm MMA CKAN dataset-level entry states CC-BY; if confirmed, set `icmbio_cnuc.commercial_use_ok = true`
+- [x] **V-23 dataset-level check**: MMA CKAN dataset entry confirmed CC-BY; `icmbio_cnuc` cleared in §5
 - [ ] **V-28 legal consult**: cheap Brazilian IP-law question on the PRODES CC-BY-SA scope. Best-value legal spend in the register — this unblocks three sources at once.
 
 ---
@@ -60,7 +61,7 @@ Goal: a cooperative can request an analysis run on a confirmed lot and download 
 
 Deliverables:
 
-1. **Stage 3 (overlay analysis)**: PostGIS `ST_Intersects` + `ST_Area` against pinned `dataset_version` rows for all sources with `commercial_use_ok = true`; verdict rule table from §4.3.4; F2 deforestation detection suite passing
+1. **Stage 3 (overlay analysis)**: PostGIS `ST_Intersects` + `ST_Area` against pinned `dataset_version` rows for all sources with `commercial_use_ok = true`; wire the already-implemented `@lastro/geo` verdict rule table from §4.4.3; F2 deforestation detection suite passing
 2. **Stage 4 (dossier generation)**: manifest hash computation; dossier PDF (§7.5); shareable buyer link (`/comprador/`)
 3. **AC-5.10 CI gate live**: D-31 closes, `continue-on-error` removed, replay test passes
 4. **Audit log** with hash chain; `audit_log` append-only constraint enforced

@@ -26,6 +26,7 @@
     "vitest": "^4.1.10"
   },
   "dependencies": {
+    "@lastro/geo": "workspace:*",
     "@lastro/db": "workspace:*",
     "@nestjs/common": "^11.1.28",
     "@nestjs/core": "^11.1.28",

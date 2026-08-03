@@ -12,7 +12,7 @@
 
 ## 0. Project context — Lastro (EUDR Compliance Platform)
 
-**Specification-stage project with a hardened week-1 scaffold.** The spec still leads, but code now exists: a pnpm/Turborepo monorepo with `apps/api`, `apps/worker`, `packages/contracts`, `packages/config`, plus empty boundary-enforcing `packages/db` and `packages/core` shells. Working title: **Lastro** ("lastro" = backing/collateral/ballast — the evidence that backs a claim).
+**Specification-stage project with implementation underway.** The spec still leads, but code now exists: a pnpm/Turborepo monorepo with `apps/api`, `apps/worker`, `packages/contracts`, `packages/config`, the full `packages/db` schema and migrations, Nest domain modules in `packages/core`, and pure verdict/mass-balance logic in `packages/geo`. Working title: **Lastro** ("lastro" = backing/collateral/ballast — the evidence that backs a claim).
 
 A supplier-side evidence system for Brazilian cooperatives and exporters: ingests existing
 CAR polygons in bulk, reconciles them against production plots, overlays them against
@@ -28,12 +28,13 @@ change detection, the mobile app — both are section-1 arguments, not throwaway
 2. `docs/00-README.md` — status table for all 12 sections and the decided stack.
 3. `docs/90-deferred-register.md` — **living document**. Everything postponed lives here.
 
-**Status:** sections 1–4 are drafted (product scope, domain model, architecture rev 3,
-per-stage spec). **Section 5, the data source register, is next** — it discharges C-06 and
-V-04 and populates `data_source.commercial_use_ok`, which invariant I11 gates all dossier
-generation on. Every source is currently `NULL`, so no dossier can legitimately be produced
-until it's written. Sections 6–12 (mobile, UX, QA, security, delivery, GTM, open questions)
-are blocked behind it.
+**Status:** all 12 specification sections are drafted. Implementation has moved through the
+hardened scaffold, the full `packages/db` schema/migrations/testcontainers harness, and now
+`packages/geo`'s pure verdict + mass-balance layer (AC-4.5 through AC-4.7 plus the
+validation primitives required by AC-4.8 and AC-4.9). The next code step
+remains governed by `docs/04-per-stage-technical-specification.md` §4.6 and the ordering rules
+in `docs/90-deferred-register.md`; C-02 still blocks real producer data and I11 still blocks
+commercial dossiers built from uncleared datasets.
 
 ### Stack (decided — see `docs/03-system-architecture.md` §3.2)
 
@@ -54,6 +55,12 @@ All-TypeScript pnpm + Turborepo monorepo, scaffolded and hardened:
 Do not reopen the Python or Go question without hitting a documented trigger in §3.7.
 
 **Post-scaffold hardening note (2026-08-03):** The week-1 scaffold now pins the geometry-producing toolchain: all Node/PostGIS/MinIO images are digest-pinned, `gdal-bin` is apt-version-pinned, and `apps/worker` captures `ogr2ogr`/`tippecanoe` versions as structured data. Turbo declares env inputs, `.env.example` travels with the Zod env schema, CI builds and smoke-tests both Docker images, and `eslint-plugin-boundaries` enforces the package layering before domain code lands. See `docs/tasks/TASK-reproducible-toolchain.md`, `TASK-config-consolidation.md`, `TASK-runtime-and-ci-hardening.md`, and D-29 through D-31.
+
+**Pure domain layer note (2026-08-03):** `@lastro/geo` now owns the canonical verdict union,
+ordered/versioned verdict rules, and decimal custody allocation. It has no I/O or workspace
+runtime dependency, and meets the §3.10 floor with 100% lines/functions and 90.51% branches.
+Database graph loading and insert-time cycle enforcement remain explicitly deferred as D-32;
+commodity yield defaults remain unverified as V-12/D-33.
 
 **Version numbers written anywhere in this file (Next.js, NestJS, Drizzle, etc.) are a snapshot
 at time of writing, not a pin.** Treat every one as potentially stale — see §2.0 before

@@ -417,8 +417,8 @@ Minimum viable, because a compliance system that fails silently is worse than on
 │   ├── core/                      # domain, as Nest modules
 │   │   └── src/{ingest,geometry,match,risk,custody,dossier,sources}/
 │   │        └── <name>.{module,service,spec}.ts
-│   ├── geo/                       # PURE geometry functions (turf.js). No I/O, no DB, no Nest.
-│   │                              # Runs in Node, browser, and React Native. See 3.2.
+│   ├── geo/                       # PURE portable rules + allocation; future geometry helpers.
+│   │                              # No I/O/DB/Nest. Runs in Node, browser, React Native. See 3.2.
 │   ├── contracts/                 # ts-rest routers + Zod schemas. api ↔ web ↔ worker.
 │   ├── fixtures/                  # golden geospatial test data (§3.10, §8). Versioned, committed.
 │   └── config/                    # tsconfig bases, vitest base, env parsing (Zod)
@@ -442,8 +442,14 @@ apps/web     → packages/{contracts, geo}                     # NEVER packages/
 apps/api     → packages/{core, db, contracts, geo}
 apps/worker  → packages/{core, db, contracts, geo}
 packages/core→ packages/{db, contracts, geo}
-packages/geo → nothing                                        # pure, portable, no I/O
+packages/geo → no @lastro/* runtime imports                  # pure, portable, no I/O
 ```
+
+`packages/geo` now exists as `@lastro/geo`. Its first implemented surface is the
+pure §4.4 verdict engine and custody DAG/mass-balance allocator; both use no I/O,
+Nest, Drizzle, or other `@lastro/*` package. Future portable geometry helpers remain
+in this same boundary, but geospatial overlay/reprojection still belongs in PostGIS
+and GDAL rather than hand-written TypeScript.
 
 `apps/web` importing `packages/db` fails the build. That single rule is what keeps a business rule from quietly appearing in a React component.
 

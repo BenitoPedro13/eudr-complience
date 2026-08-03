@@ -9,7 +9,7 @@ Working title: **Lastro** (placeholder — "lastro" = backing/collateral/ballast
 | 1. Product definition and scope | `01-product-definition-and-scope.md` | Draft |
 | 2. Domain model and data dictionary | `02-domain-model-and-data-dictionary.md` | Draft |
 | 3. System architecture | `03-system-architecture.md` | Draft — rev 3 (TypeScript / NestJS) |
-| 4. Per-stage technical specification | `04-per-stage-technical-specification.md` | Draft — includes §4.0 fixture tiers |
+| 4. Per-stage technical specification | `04-per-stage-technical-specification.md` | Draft — includes §4.0 fixture tiers; §4.6 step 2 (`packages/geo` verdict + mass balance) implemented |
 | 5. Data source register | `05-data-source-register.md` | Draft — 4 sources cleared (`mapbiomas_brasil`/`alerta`, `hansen_gfc`, `icmbio_cnuc`); V-23 **fully closed** 2026-08-03 (CNUC CC-BY confirmed at dataset level via CKAN API, package id `44b6dc8a`); V-24 **fully closed** 2026-08-03 (IBAMA Dataset A confirmed: `other-open`, no ShareAlike, daily cadence, schema includes judicial-decision lifting status); V-28 (PRODES/DETER ShareAlike scope) is the remaining top open item — needs legal consult |
 | 6. Mobile application specification | `06-mobile-application-specification.md` | Draft — deferred to v1 (D-01); constraints and v1 requirements documented |
 | 7. UX and UI specification | `07-ux-ui-specification.md` | Draft — design constraints, verdict display rules, IA, reconciliation UI, copy guidelines |
@@ -49,6 +49,15 @@ testcontainers harness that boots real PostGIS 3.4.3 for tests, and confirmed em
 closures of V-08 (EPSG:4674→4326 is a null transform in PROJ 7.2.1) and V-09 (ESRI:102033
 inserted by migration 0001, area divergence vs geodesic < 0.01%). The D-31 GDAL-in-PostGIS
 clarification is also now documented: `PostGIS_Full_Version()` does not expose GDAL.
+
+**`packages/geo` is now implemented (2026-08-03)**: the ordered, versioned verdict
+engine and pure custody DAG/mass-balance allocator cover AC-4.5 through AC-4.7 and
+the validation primitives required by AC-4.8 and AC-4.9 with 35 unit/property
+tests. Allocation uses decimal strings and shipment-equivalent kg, blocks cycles,
+conservation failures, and untraceable consumed lots, and meets the §3.10 coverage
+floor (100% lines/functions, 90.51% branches). `packages/core` now imports the
+canonical verdict union instead of maintaining a divergent local type. Dossier
+blocking and insert-time cycle rejection remain Stage 4b integration work (D-32).
 
 `90-deferred-register.md` is the single place where anything postponed is written down: compliance obligations v0 does not meet (`C-xx`, hard deadlines), factual claims still unverified (`V-xx`), and technical debt taken deliberately (`D-xx`, triggers not deadlines). Nothing gets deferred silently. Three items must be resolved before much else is worth building — see "Ordering rules" at the foot of that file.
 

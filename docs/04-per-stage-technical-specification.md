@@ -504,8 +504,8 @@ Share links: opaque 256-bit token, optional expiry, rate-limited, no login. It r
 Dependency-driven, and it doubles as the week-by-week skeleton that §10 will flesh out.
 
 1. **Week-1 spikes first** — D-06 (GDAL in the image), D-18 (Vitest+Nest), D-19 (ts-rest). All three have fallbacks that are cheap now and expensive in week 6.
-2. **`packages/geo` + verdict rules + mass balance** — pure logic, zero data, immediately testable, and they cover two of the four modules with 90% coverage floors.
-3. **`packages/db` schema + migrations + testcontainers harness** — everything else depends on it.
+2. **`packages/geo` + verdict rules + mass balance — DONE 2026-08-03.** Pure logic, zero data; AC-4.5 through AC-4.7 and the validation primitives required by AC-4.8 and AC-4.9 now have 35 unit/property tests, and the package meets its 90% branch/line floor. Dossier blocking, database graph loading, and insert-time I5 enforcement remain Stage 4b work (D-32).
+3. **`packages/db` schema + migrations + testcontainers harness — DONE 2026-08-03.** Everything else depends on it.
 4. **`fixtures:fetch`** — one município. Unblocks every F2/F3 criterion above.
 5. **Stage 2 (geometry)** before Stage 1 (ingest). Counterintuitive, but ingest's output is only meaningful once repair exists, and geometry is testable from F0 alone.
 6. **Stage 1 (ingest)**.

@@ -650,7 +650,8 @@ export const finding = pgTable('finding', {
   /**
    * 'deforestation_post_2020' | 'embargo_overlap' | 'indigenous_land_overlap' |
    * 'conservation_unit_overlap' | 'no_car_match' | 'ambiguous_car_match' |
-   * 'lista_suja' | 'area_discrepancy' | 'geometry_repaired'
+   * 'lista_suja' | 'area_discrepancy' | 'geometry_repaired' |
+   * 'ambiguous_cutoff_year' | 'point_representation_limits_analysis'
    */
   findingType: text('finding_type').notNull(),
   severity: findingSeverityEnum('severity').notNull(),

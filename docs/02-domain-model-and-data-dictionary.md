@@ -458,6 +458,8 @@ for each delivery D:
     Σ(lot_input.quantity_kg where src_delivery_id = D) ≤ D.quantity_kg (no double-spending)
 for each lot L:
     Σ(shipment_line.quantity_kg) + Σ(downstream lot_input) ≤ L.quantity_kg
+for each lot L consumed downstream or shipped:
+    at least one lot_input row exists                                (no untraceable allocation)
 graph(lot_input) is acyclic
 ```
 

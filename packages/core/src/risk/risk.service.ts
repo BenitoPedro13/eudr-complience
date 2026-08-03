@@ -1,7 +1,8 @@
 import { Injectable, Inject } from '@nestjs/common';
+import type { Verdict } from '@lastro/geo';
 import { DB, type Db } from '../db/db.module.js';
 
-export type RiskVerdict = 'compliant' | 'non_compliant' | 'inconclusive';
+export type RiskVerdict = Verdict;
 
 export interface RiskFinding {
   dataSourceCode: string;
