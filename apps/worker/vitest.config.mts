@@ -1,9 +1,11 @@
 import swc from "unplugin-swc";
-import { defineConfig } from "vitest/config";
+import { mergeConfig } from "vitest/config";
+import { baseConfig } from "@lastro/config/vitest.base";
 
-export default defineConfig({
+// See apps/api/vitest.config.mts for why unplugin-swc stays per-app (D-18) and
+// why spec exclusion must never move into .swcrc (D-28, footgun 2).
+export default mergeConfig(baseConfig, {
   test: {
-    globals: false,
     root: "./",
     include: ["src/**/*.spec.ts"],
   },

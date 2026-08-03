@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { GdalSpikeService } from './gdal-spike.service';
+import { ToolchainVersionService } from './toolchain-version.service';
 
 @Module({
-  providers: [GdalSpikeService],
-  exports: [GdalSpikeService],
+  providers: [ToolchainVersionService],
+  exports: [ToolchainVersionService],
 })
 export class GdalModule {}

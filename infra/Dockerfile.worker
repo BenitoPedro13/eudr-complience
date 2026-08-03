@@ -7,8 +7,18 @@
 # docs/03-system-architecture.md was correct), so it's built from source here,
 # pinned to a release tag, per the project's own build instructions
 # (https://github.com/felt/tippecanoe).
+#
+# EVERY version in this file is pinned, and that is load-bearing, not tidiness:
+# AC-5.10 requires that replaying an archived analysis run from its pinned
+# dataset versions reproduces an identical manifest hash. GDAL bundles GEOS and
+# PROJ, so a floating `gdal-bin` (or a floating base image moving GEOS/PROJ
+# underneath a pinned one) can legitimately change ST_Intersection /
+# ST_MakeValid / reprojection output between builds. That failure is silent:
+# no error, just a different hash in 2029. Renewal is by Dependabot
+# (.github/dependabot.yml); see D-29. Do not "tidy" these pins away.
 
-FROM node:24-bookworm-slim AS tippecanoe-builder
+# node:24-bookworm-slim
+FROM node@sha256:235600a8101ab264e117b1768e925532262668dc9b581ef1dd7d96ced463b8e7 AS tippecanoe-builder
 RUN apt-get update && apt-get install -y --no-install-recommends \
       gcc g++ make libsqlite3-dev zlib1g-dev git ca-certificates \
  && rm -rf /var/lib/apt/lists/*
@@ -18,14 +28,16 @@ RUN git clone --branch 2.79.0 --depth 1 https://github.com/felt/tippecanoe.git .
  && make install
 
 # ---- prune the monorepo down to apps/worker + its internal deps ----
-FROM node:24-bookworm-slim AS pruner
+# node:24-bookworm-slim
+FROM node@sha256:235600a8101ab264e117b1768e925532262668dc9b581ef1dd7d96ced463b8e7 AS pruner
 WORKDIR /app
 RUN corepack enable
 COPY . .
 RUN npx turbo@2.10.8 prune @lastro/worker --docker
 
 # ---- install deps (cached layer) + build ----
-FROM node:24-bookworm-slim AS builder
+# node:24-bookworm-slim
+FROM node@sha256:235600a8101ab264e117b1768e925532262668dc9b581ef1dd7d96ced463b8e7 AS builder
 WORKDIR /app
 RUN corepack enable
 COPY --from=pruner /app/out/json/ .
@@ -34,9 +46,13 @@ COPY --from=pruner /app/out/full/ .
 RUN pnpm exec turbo run build --filter=@lastro/worker
 
 # ---- runtime ----
-FROM node:24-bookworm-slim AS runtime
+# node:24-bookworm-slim
+FROM node@sha256:235600a8101ab264e117b1768e925532262668dc9b581ef1dd7d96ced463b8e7 AS runtime
+# gdal-bin pinned to the version this base image actually serves — read from
+# `apt-cache policy gdal-bin` inside the pinned base on both linux/amd64 and
+# linux/arm64 (identical on both), not guessed.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      gdal-bin ca-certificates \
+      gdal-bin=3.6.2+dfsg-1+b2 ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=tippecanoe-builder /usr/local/bin/tippecanoe /usr/local/bin/tippecanoe
 COPY --from=tippecanoe-builder /usr/local/bin/tippecanoe-* /usr/local/bin/

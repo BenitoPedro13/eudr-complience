@@ -2,7 +2,13 @@ name: lastro
 
 services:
   postgis:
-    image: postgis/postgis:16-3.4
+    # postgis/postgis:16-3.4 — digest-pinned. §3.10 makes tests against real
+    # PostGIS a build constraint, so this container backs every test, and
+    # PostGIS links GEOS/PROJ: an image bump can move ST_MakeValid /
+    # ST_Intersection / reprojection output. Same AC-5.10 argument as the
+    # Dockerfiles. V-08, V-09 and V-22 are all questions about *this* image's
+    # PROJ/GEOS versions and cannot be answered against a floating tag.
+    image: postgis/postgis@sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5
     restart: unless-stopped
     environment:
       POSTGRES_USER: lastro
@@ -34,7 +40,10 @@ services:
       retries: 10
 
   minio:
-    image: minio/minio:latest
+    # minio/minio:latest as of pinning — `:latest` in a committed file is
+    # indefensible regardless. Object storage only, so lower consequence than
+    # postgis above, but the fix is one line.
+    image: minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
     restart: unless-stopped
     environment:
       MINIO_ROOT_USER: lastro

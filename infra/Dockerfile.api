@@ -3,16 +3,23 @@
 # apps/api does NOT need GDAL — keep it a plain Node image (small, fast cold
 # start). Any GDAL-dependent operation is asynchronous and belongs to the
 # worker (infra/Dockerfile.worker).
+#
+# Base images are digest-pinned for the same AC-5.10 reason documented at length
+# in infra/Dockerfile.worker. apps/api carries no GDAL, so there is no apt pin
+# here, but a floating base is still a floating Node and OpenSSL, and this is
+# the process that will eventually serve the dossier. Renewal: Dependabot, D-29.
 
 # ---- prune the monorepo down to apps/api + its internal deps ----
-FROM node:24-bookworm-slim AS pruner
+# node:24-bookworm-slim
+FROM node@sha256:235600a8101ab264e117b1768e925532262668dc9b581ef1dd7d96ced463b8e7 AS pruner
 WORKDIR /app
 RUN corepack enable
 COPY . .
 RUN npx turbo@2.10.8 prune @lastro/api --docker
 
 # ---- install deps (cached layer) + build ----
-FROM node:24-bookworm-slim AS builder
+# node:24-bookworm-slim
+FROM node@sha256:235600a8101ab264e117b1768e925532262668dc9b581ef1dd7d96ced463b8e7 AS builder
 WORKDIR /app
 RUN corepack enable
 COPY --from=pruner /app/out/json/ .
@@ -21,7 +28,8 @@ COPY --from=pruner /app/out/full/ .
 RUN pnpm exec turbo run build --filter=@lastro/api
 
 # ---- runtime ----
-FROM node:24-bookworm-slim AS runtime
+# node:24-bookworm-slim
+FROM node@sha256:235600a8101ab264e117b1768e925532262668dc9b581ef1dd7d96ced463b8e7 AS runtime
 WORKDIR /app
 COPY --from=builder /app .
 ENV PORT=3000

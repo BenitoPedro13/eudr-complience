@@ -1,9 +1,15 @@
 import swc from "unplugin-swc";
-import { defineConfig } from "vitest/config";
+import { mergeConfig } from "vitest/config";
+import { baseConfig } from "@lastro/config/vitest.base";
 
-export default defineConfig({
+// Shared test config lives in @lastro/config; only the genuinely app-specific
+// part stays here. unplugin-swc must be per-app: it is what makes NestJS
+// decorator metadata resolve under Vitest (D-18), and it needs this app's own
+// .swcrc. Do NOT move spec-file exclusion into .swcrc — its top-level `exclude`
+// is global to any @swc/core consumer in the process and silently breaks this
+// transform (D-28, footgun 2).
+export default mergeConfig(baseConfig, {
   test: {
-    globals: false,
     root: "./",
     include: ["src/**/*.spec.ts"],
   },

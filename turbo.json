@@ -1,16 +1,33 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": [
+    ".env.example",
+    "pnpm-lock.yaml",
+    "packages/config/tsconfig.base.json",
+    "packages/config/tsconfig.nest.json"
+  ],
+  "globalEnv": ["NODE_ENV", "CI"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**"],
+      "env": ["NODE_ENV"]
     },
     "test": {
       "dependsOn": ["^build"],
-      "outputs": []
+      "outputs": [],
+      "inputs": [
+        "src/**",
+        "test/**",
+        "vitest.config.*",
+        "tsconfig*.json",
+        "package.json"
+      ],
+      "env": ["NODE_ENV", "PORT", "LOG_LEVEL", "DATABASE_URL"]
     },
     "lint": {
-      "outputs": []
+      "outputs": [],
+      "inputs": ["src/**", "test/**", "eslint.config.*", "tsconfig*.json"]
     },
     "dev": {
       "cache": false,

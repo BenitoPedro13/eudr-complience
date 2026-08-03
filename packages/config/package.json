@@ -2,11 +2,25 @@
   "name": "@lastro/config",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "exports": {
     "./tsconfig.base.json": "./tsconfig.base.json",
-    "./vitest.base": "./vitest.base.ts"
+    "./tsconfig.nest.json": "./tsconfig.nest.json",
+    "./vitest.base": "./vitest.base.ts",
+    "./env": "./dist/env.js"
+  },
+  "types": "./dist/env.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@types/node": "^24.13.3",
+    "typescript": "^6.0.3",
     "vitest": "^4.1.10"
   }
 }

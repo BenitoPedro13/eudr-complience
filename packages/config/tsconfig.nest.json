@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./tsconfig.base.json",
+  "_comment": [
+    "Shared base for NestJS apps (apps/api, apps/worker). Extracted because the",
+    "two app tsconfigs were byte-identical and would drift silently as §3.9's",
+    "layout grows.",
+    "",
+    "D-28 FOOTGUN: `rootDir` is deliberately NOT set here. @nestjs/cli derives",
+    "`stripLeadingPaths: !tsOptions?.rootDir`, so setting rootDir flips it false",
+    "and the build emits dist/src/main.js instead of dist/main.js — which breaks",
+    "`node dist/main.js`, the CMD in both Dockerfiles. Each app sets its own",
+    "rootDir/outDir AND counteracts this with an explicit",
+    "nest-cli.json `options.stripLeadingPaths: true`. Keep the two together."
+  ],
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "resolvePackageJsonExports": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "target": "ES2023",
+    "incremental": true
+  }
+}
